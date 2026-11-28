@@ -269,6 +269,10 @@ body.store #dock .addr{display:none}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .qs-title{font-weight:800;font-size:20px;text-align:center}
+.cshead{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px}
+.cshead .qs-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cshead #csNameIn{flex:1;text-align:center;font-weight:700;font-size:18px}
+.pen{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .qs-sub{color:var(--muted);font-size:13px;text-align:center;margin:2px 0 8px}
 .wheel{position:relative;height:150px;margin:6px 0 14px}
 .wsel{position:absolute;left:28%;right:28%;top:50px;height:50px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);pointer-events:none}
@@ -466,13 +470,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   </section>
   <section id="v-produits" hidden>
     <h1>Mes produits</h1>
-    <p class="sub">Cochez un produit pour l’ajouter à votre liste. Maintenez un rayon pour le déplacer.</p>
     <div class="srow"><input id="pSearch" type="search" class="psearch" placeholder="Rechercher un produit" autocomplete="off" enterkeyhint="search"><button class="scanb" id="scanBtn" type="button" aria-label="Scanner un code-barres"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></button></div>
     <div id="chips"></div>
   </section>
   <section id="v-recettes" hidden>
     <h1>Mes recettes</h1>
-    <p class="sub">Touchez + pour ajouter le plat à votre liste, touchez-le encore pour en ajouter un autre. Maintenez une recette pour la déplacer, ou un ingrédient pour ouvrir sa fiche (note, prix, rayon).</p>
     <div id="recipes"></div>
     <button class="ghost" id="newRecipeBtn">+ Nouvelle recette</button>
   </section>
@@ -637,7 +639,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <div id="csheet" hidden role="dialog" aria-label="Changer de rayon">
   <div class="qs-back"></div>
   <div class="qs-panel">
-    <div class="qs-title" id="csName"></div>
+    <div class="cshead"><div class="qs-title" id="csName"></div><input id="csNameIn" class="csnote" hidden maxlength="60" autocomplete="off" enterkeyhint="done" aria-label="Nom du produit"><button id="csPen" class="pen" type="button" aria-label="Renommer le produit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button></div>
     <div class="qs-sub">Prix, notes et rayon</div>
     <label class="csl"><span>Prix</span><input id="csPrice" class="csnote" inputmode="decimal" placeholder="Prix (€)" autocomplete="off" enterkeyhint="done"></label>
     <label class="csl"><span>Notes</span><input id="csNote" class="csnote" placeholder="Notes (2 kg, bio…)" maxlength="60" autocomplete="off" enterkeyhint="done"></label>
@@ -1292,13 +1294,30 @@ function openCat(name){
   CNAME=name;COPEN=Date.now();CHOLD=true;
   var h=findHabit(name),li=S.list.filter(function(i){return norm(i.name)===norm(name)})[0];
   var cur=h?h.cat:(li?li.cat:"Autre");
-  $("csName").textContent=name;
+  $("csName").textContent=name;editName(false);
   $("csNote").value=(li&&li.note)||(h&&h.note)||"";
   $("csPrice").value=h&&h.price>0?String(h.price).replace(".",","):"";
 
   var sc=$("csCat");sc.textContent="";fillCats(sc);sc.value=cur;CSEL=cur;
   $("csheet").hidden=false;
 }
+function editName(on){
+  var inp=$("csNameIn");inp.dataset.on=on?"1":"0";
+  inp.hidden=!on;$("csName").hidden=on;$("csPen").hidden=on;
+  if(on){inp.value=CNAME||"";inp.focus();inp.select()}
+}
+function renameProduct(o,nn){
+  var h=findHabit(o),ex=findHabit(nn);
+  if(ex&&ex!==h){toast("Ce produit existe déjà");return false}
+  snap("Produit renommé");
+  if(h)h.name=nn;
+  S.list.forEach(function(i){if(norm(i.name)===norm(o))i.name=nn});
+  S.recipes.forEach(function(r){r.items.forEach(function(it){if(norm(it.name)===norm(o))it.name=nn})});
+  Object.keys(S.codes||{}).forEach(function(k){var c=S.codes[k];if(c&&norm(c.name)===norm(o))c.name=nn});
+  return true;
+}
+$("csPen").addEventListener("click",function(){if(Date.now()-COPEN<400)return;editName(true)});
+$("csNameIn").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();var v=this.value.trim();if(v){$("csName").textContent=v}editName(false);if(v)$("csNameIn").value=v;this.dataset.on=v&&v!==CNAME?"1":"0"}});
 function saveNote(){
   if(!CNAME)return false;
   var ch=false;
@@ -1310,10 +1329,12 @@ function saveNote(){
   if(ch)save();return ch;
 }
 function closeCat(){
-  var n=CNAME,sel=CSEL,ch=saveNote();
+  var n=CNAME,sel=CSEL,rn=false,nn=$("csNameIn").value.trim().replace(/\s+/g," ");
+  if(n&&$("csNameIn").dataset.on==="1"&&nn&&nn!==n){rn=renameProduct(n,nn);if(rn){n=nn;CNAME=nn}}
+  var ch=saveNote();
   $("csheet").hidden=true;CNAME=null;CSEL=null;
   var moved=n&&sel?setCat(n,sel):false;
-  if(ch&&!moved)render();
+  if((ch||rn)&&!moved){save();render()}
 }
 $("csFiche").addEventListener("click",function(){
   if(Date.now()-COPEN<400)return;
