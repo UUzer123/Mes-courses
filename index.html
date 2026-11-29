@@ -559,6 +559,10 @@ body.store #dockFab{display:none}
 #dsheet .qs-panel::before{content:"";display:block;width:26px;height:26px;margin:0 auto 10px;background:var(--amber);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6'/%3E%3Cpath d='M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6'/%3E%3Cpath d='M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E") center/contain no-repeat}
 #dsheet .fin{background:var(--amber);color:var(--on-amber);border-color:var(--amber)}
 #dsheet .ghost{border-color:var(--line)}
+.li.done .qn{display:inline;opacity:.7}
+@keyframes qnIn{0%{opacity:0;transform:translateX(-18px);clip-path:inset(0 100% 0 0)}100%{opacity:.7;transform:none;clip-path:inset(0 0 0 0)}}
+.li.done .qn.qnin{display:inline-block;animation:qnIn .4s cubic-bezier(.2,.8,.25,1) .14s both}
+@media (prefers-reduced-motion:reduce){.li.done .qn.qnin{animation:none}}
 </style>
 </head>
 <body>
@@ -998,7 +1002,7 @@ function renderList(){
     items.forEach(function(i){
       var r=el("div","li"+(i.done?" done":""));r.dataset.id=i.id;
       var b=el("button","box",i.done?"✓":"");b.dataset.act="toggle";b.dataset.id=i.id;b.setAttribute("aria-label","Cocher "+i.name);
-      var n=el("span","name");n.appendChild(el("span","tx",i.name));if((i.qty||1)>1)n.appendChild(el("span","qn"," × "+i.qty));if(i.note)n.appendChild(el("small","nt",i.note));n.dataset.act="toggle";n.dataset.id=i.id;
+      var n=el("span","name");n.appendChild(el("span","tx",i.name));if((i.qty||1)>1)n.appendChild(el("span","qn","×"+i.qty));if(i.note)n.appendChild(el("small","nt",i.note));n.dataset.act="toggle";n.dataset.id=i.id;
       var d=el("button","del","×");d.dataset.act="remove";d.dataset.id=i.id;d.setAttribute("aria-label","Retirer "+i.name);
       var q=el("div","qty");
       var m=el("button",null,"−");m.dataset.act="qminus";m.dataset.id=i.id;m.setAttribute("aria-label","Moins de "+i.name);
@@ -1694,7 +1698,7 @@ document.addEventListener("click",function(e){
     var row=t.closest(".li");
     if(row&&it&&!RM){
       row.classList.toggle("done",it.done);
-      if(it.done){row.classList.remove("pop");void row.offsetWidth;row.classList.add("pop");setTimeout(function(){row.classList.remove("pop")},350)}
+      if(it.done){row.classList.remove("pop");void row.offsetWidth;row.classList.add("pop");setTimeout(function(){row.classList.remove("pop")},350);var qn=row.querySelector(".qn");if(qn){qn.classList.remove("qnin");void qn.offsetWidth;qn.classList.add("qnin")}}
       row.querySelector(".box").textContent=it.done?"✓":"";syncDishes();clearTimeout(window._st);window._st=setTimeout(updateSummary,220);
       clearTimeout(window._rt);window._rt=setTimeout(renderFlip,500);
     }else render();
