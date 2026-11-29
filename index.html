@@ -515,14 +515,32 @@ body.store #dockFab{display:none}
 /* recettes : même style que produits */
 .rcp{margin-bottom:8px}
 .rcp summary{padding:12px 16px 12px 16px;min-height:60px}
-.rcp .rico{flex:none;color:var(--amber)}
+.rcp .rico{flex:none;color:var(--ink)}
 .rcp[open] summary::after{border-color:var(--amber)}
 .rcp .radd:active{border-color:var(--amber);color:var(--amber)}
-.rcp .rn small .inl{color:var(--amber);font-weight:600}
+.rcp .rn small .inl{color:var(--amber);font-weight:400;opacity:.75}
 .rcp .rt{font-size:18px}
 .radd{width:36px;height:36px;font-size:20px;color:var(--muted)}
 #v-recettes #recipes{margin-top:0}
 #v-recettes .ghost{margin-top:12px}
+/* actions discrètes avec icône */
+.lnk{text-decoration:none;gap:7px;padding:8px 10px;border-radius:999px;font-size:14px}
+.lnk::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;opacity:.9}
+.lnk:active{color:var(--ink);background:var(--hl)}
+.lnk.i-share{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V4M8 8l4-4 4 4'/%3E%3Cpath d='M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'/%3E%3C/svg%3E")}
+.lnk.i-trash{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6'/%3E%3Cpath d='M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E")}
+.lnk.i-edit{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3Cpath d='M13.5 6.5l4 4'/%3E%3C/svg%3E")}
+.foot #shareBtn{margin-left:-10px}
+.foot .lnk.i-trash{margin-right:-10px}
+.ract{margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}
+.ract .lnk{padding-left:10px;padding-right:10px}
+.ract .lnk:first-child{margin-left:-10px}
+.ract .lnk:last-child{margin-right:-10px}
+/* pied de liste : icônes seules */
+.foot .lnk{font-size:0;gap:0;min-width:44px;justify-content:center;padding:8px}
+.foot .lnk::before{width:22px;height:22px}
+.foot #shareBtn{margin-left:-8px}
+.foot .lnk.i-trash{margin-right:-8px}
 </style>
 </head>
 <body>
@@ -550,13 +568,9 @@ body.store #dockFab{display:none}
     <div id="list"></div>
     <div id="lfoot" hidden>
       <div class="foot">
-        <button class="lnk" id="shareBtn">Partager</button>
+        <button class="lnk i-share" id="shareBtn" aria-label="Partager" title="Partager">Partager</button>
         <button class="eurbtn" id="priceBtn" aria-label="Aperçu du prix" title="Aperçu du prix">€</button>
-        <button class="lnk" id="delList">Supprimer la liste</button>
-      </div>
-      <div id="delConfirm" hidden>
-        <p class="sub" style="text-align:center;margin:18px 0 0">Supprimer toute la liste ?</p>
-        <div class="two"><button class="ghost" id="delNo" style="margin-top:0">Annuler</button><button class="fin" id="delYes">Supprimer</button></div>
+        <button class="lnk i-trash" id="delList" aria-label="Supprimer la liste" title="Supprimer la liste">Supprimer la liste</button>
       </div>
     </div>
     <div id="dishes"></div>
@@ -737,11 +751,11 @@ body.store #dockFab{display:none}
     <div class="two"><button class="ghost" id="qsNo" style="margin-top:0">Annuler</button><button class="fin" id="qsOk">Ajouter</button></div>
   </div>
 </div>
-<div id="dsheet" hidden role="alertdialog" aria-label="Supprimer le produit">
+<div id="dsheet" hidden role="alertdialog" aria-label="Confirmer la suppression">
   <div class="qs-back"></div>
   <div class="qs-panel">
     <div class="qs-title" id="dsName"></div>
-    <div class="qs-sub">Ce produit sera retiré de Mes produits.</div>
+    <div class="qs-sub" id="dsSub"></div>
     <div class="two" style="margin-top:16px"><button class="ghost" id="dsNo" type="button" style="margin-top:0">Annuler</button><button class="fin" id="dsYes" type="button">Supprimer</button></div>
   </div>
 </div>
@@ -952,7 +966,7 @@ function renderList(){
   var box=$("list");box.textContent="";
   var total=S.list.length,done=S.list.filter(function(i){return i.done}).length,left=total-done;
   updateSummary();
-  $("lfoot").hidden=!total;if(!total){$("delConfirm").hidden=true;$("delList").hidden=false}
+  $("lfoot").hidden=!total;
   renderDishes();
   if(!total||(STORE&&!left)){box.appendChild(el("div","empty",total?"Tout est dans le panier.":"Votre liste est vide. Ajoutez un article ou choisissez-en dans l’onglet Produits."));return}
   ORD().forEach(function(c){
@@ -1078,9 +1092,7 @@ function showPrice(){
 function hidePrice(){var fx=$("pricefx");fx.classList.remove("on");setTimeout(function(){fx.hidden=true},400)}
 $("priceBtn").addEventListener("click",showPrice);
 $("pricefx").addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#pfxMiss"))return;hidePrice()});
-$("delList").addEventListener("click",function(){this.hidden=true;$("delConfirm").hidden=false});
-$("delNo").addEventListener("click",function(){$("delConfirm").hidden=true;$("delList").hidden=false});
-$("delYes").addEventListener("click",function(){snap("Liste supprimée");S.list=[];S.dishes=[];save();render()});
+$("delList").addEventListener("click",function(){confirmDel("Supprimer toute la liste ?","Tous les articles seront retirés.",function(){snap("Liste supprimée");S.list=[];S.dishes=[];save();render()})});
 var C128=["212222","222122","222221","121223","121322","131222","122213","122312","132212","221213","221312","231212","112232","122132","122231","113222","123122","123221","223211","221132","221231","213212","223112","312131","311222","321122","321221","312212","322112","322211","212123","212321","232121","111323","131123","131321","112313","132113","132311","211313","231113","231311","112133","112331","132131","113123","113321","133121","313121","211331","231131","213113","213311","213131","311123","311321","331121","312113","312311","332111","314111","221411","431111","111224","111422","121124","121421","141122","141221","112214","112412","122114","122411","142112","142211","241211","221114","413111","241112","134111","111242","121142","121241","114212","124112","124211","411212","421112","421211","212141","214121","412121","111143","111341","131141","114113","114311","411113","411311","113141","114131","311141","411131","211412","211214","211232","2331112"];
 var EL=["0001101","0011001","0010011","0111101","0100011","0110001","0101111","0111011","0110111","0001011"];
 var EG=["0100111","0110011","0011011","0100001","0011101","0111001","0000101","0010001","0001001","0010111"];
@@ -1170,13 +1182,12 @@ $("cSave").addEventListener("click",function(){
   S.cards.push({id:uid(),name:name,code:b.text,fmt:fmt});
   save();closeCardForm();renderCards();
 });
-var cArm=null,cArmT=null;
 $("clist").addEventListener("click",function(e){
   var d=e.target.closest("[data-cdel]");
   if(d){
     var id=d.dataset.cdel;
-    if(cArm===id){clearTimeout(cArmT);cArm=null;snap("Carte supprimée");S.cards=S.cards.filter(function(x){return x.id!==id});save();renderCards()}
-    else{cArm=id;d.textContent="Supprimer ?";d.style.fontSize="13px";clearTimeout(cArmT);cArmT=setTimeout(function(){cArm=null;renderCards()},3000)}
+    var cd=S.cards.filter(function(x){return x.id===id})[0];
+    if(cd)confirmDel("Supprimer « "+cd.name+" » ?","Cette carte sera supprimée.",function(){snap("Carte supprimée");S.cards=S.cards.filter(function(x){return x.id!==id});save();renderCards()});
     return;
   }
   var c=e.target.closest("[data-card]");if(c)showCard(c.dataset.card);
@@ -1301,7 +1312,7 @@ var QPSEL=1,QPREC=null;
 function addDish(id){
   var r=recById(id);if(!r)return;buzz([10,40,10]);
   var had=S.dishes.indexOf(id)>=0,n=had?Math.min(20,getQ(id)+1):1;
-  snap(n>1?"Plat ajouté à la liste (×"+n+")":"Plat ajouté à la liste");
+  snap("×"+n+" ajouté");
   if(addRecipe(r,n)){save();render()}
 }
 function openQtyPop(id,btn){
@@ -1561,8 +1572,8 @@ function renderRecipes(){
     if(r.link){var la=el("a","rlink","Voir la recette ↗");la.href=r.link;la.target="_blank";la.rel="noopener noreferrer";body.appendChild(la)}
     if(r.note)body.appendChild(el("div","rnote",r.note));
     var act=el("div","ract");
-    var ed=el("button","lnk","Modifier");ed.type="button";ed.dataset.act="editreci";ed.dataset.id=r.id;
-    var dl=el("button","lnk","Supprimer");dl.type="button";dl.dataset.act="delreci";dl.dataset.id=r.id;
+    var ed=el("button","lnk i-edit","Modifier");ed.type="button";ed.dataset.act="editreci";ed.dataset.id=r.id;
+    var dl=el("button","lnk i-trash","Supprimer");dl.type="button";dl.dataset.act="delreci";dl.dataset.id=r.id;
     act.appendChild(ed);act.appendChild(dl);body.appendChild(act);d.appendChild(body);box.appendChild(d);
   });
   if(RQ&&!shown)box.appendChild(el("div","empty","Aucune recette trouvée."));
@@ -1667,13 +1678,13 @@ document.addEventListener("click",function(e){
   else if(a==="deldish"){removeDish(id)}
   else if(a==="editreci"){editRecipe(id)}
   else if(a==="usereci")addDish(id)
-  else if(a==="delreci"){snap("Recette supprimée");S.recipes=S.recipes.filter(function(r){return r.id!==id});save();render()}
+  else if(a==="delreci"){var dr=S.recipes.filter(function(r){return r.id===id})[0];if(dr)confirmDel("Supprimer « "+dr.name+" » ?","Cette recette sera supprimée.",function(){snap("Recette supprimée");S.recipes=S.recipes.filter(function(r){return r.id!==id});save();render()})}
   else if(a==="rpick"){var hh=S.habits.filter(function(x){return x.id===id})[0];if(hh)pushDraft(hh.name,hh.cat)}
   else if(a==="rnew")addDraft();
   else if(a==="deldraft"){DRAFT.splice(parseInt(id,10),1);renderDraft()}
   else if(a==="habitplus"){var hp=S.habits.filter(function(h){return h.id===id})[0],lp=hp&&S.list.filter(function(i){return norm(i.name)===norm(hp.name)})[0];if(lp){lp.qty=Math.min(99,(lp.qty||1)+1);lp.done=false;buzz(10);save();render()}}
   else if(a==="habitminus"){var hm=S.habits.filter(function(h){return h.id===id})[0],lm=hm&&S.list.filter(function(i){return norm(i.name)===norm(hm.name)})[0];if(lm&&(lm.qty||1)>1){lm.qty-=1;buzz(6);save();render()}}
-  else if(a==="delhabit"){var dh=S.habits.filter(function(h){return h.id===id})[0];if(dh){DELID=id;$("dsName").textContent="Supprimer « "+dh.name+" » ?";$("dsheet").hidden=false;$("dsYes").focus()}}
+  else if(a==="delhabit"){var dh=S.habits.filter(function(h){return h.id===id})[0];if(dh)confirmDel("Supprimer « "+dh.name+" » ?","Ce produit sera retiré de Mes produits.",function(){snap("Produit supprimé");S.habits=S.habits.filter(function(h){return h.id!==id});save();render()})}
 });
 document.addEventListener("change",function(e){
   var t=e.target;if(!t.dataset||!t.dataset.habit)return;
@@ -1682,13 +1693,13 @@ document.addEventListener("change",function(e){
   if(t.checked)addToList(h.name,h.cat);
   else{S.list=S.list.filter(function(i){return norm(i.name)!==norm(h.name)});save();render()}
 });
-var DELID=null;
-function closeDel(){$("dsheet").hidden=true;DELID=null}
+var DELFN=null;
+function confirmDel(t,sub,fn){DELFN=fn;$("dsName").textContent=t;$("dsSub").textContent=sub||"";$("dsheet").hidden=false;$("dsYes").focus()}
+function closeDel(){$("dsheet").hidden=true;DELFN=null}
 $("dsNo").addEventListener("click",closeDel);
 document.querySelector("#dsheet .qs-back").addEventListener("click",closeDel);
 $("dsYes").addEventListener("click",function(){
-  var id=DELID;closeDel();if(!id)return;
-  snap("Produit supprimé");S.habits=S.habits.filter(function(h){return h.id!==id});save();render();
+  var fn=DELFN;closeDel();if(fn)fn();
 });
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("dsheet").hidden)closeDel()});
 function parsePrice(v){var x=parseFloat(String(v||"").replace(",","."));return isNaN(x)||x<=0?null:Math.round(x*100)/100}
@@ -1828,10 +1839,12 @@ function openFiche(code,cc){
   if(!cc){
     var dl=el("button","flink fdel","Supprimer la fiche");dl.type="button";
     dl.addEventListener("click",function(){
-      snap("Fiche supprimée");
-      delete S.codes[code];
-      S.habits.forEach(function(x){if(x.code===code)delete x.code});
-      save();$("fiche").hidden=true;render();
+      confirmDel("Supprimer la fiche ?","Les informations du produit seront retirées.",function(){
+        snap("Fiche supprimée");
+        delete S.codes[code];
+        S.habits.forEach(function(x){if(x.code===code)delete x.code});
+        save();$("fiche").hidden=true;render();
+      });
     });
     b.appendChild(dl);
   }
