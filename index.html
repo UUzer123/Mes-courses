@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Courses">
 <title>Mes courses</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Cormorant+Garamond:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
 <style>
 :root{--bg:#0E0E0E;--surface:#171717;--ink:#EDEDED;--muted:#8A8A8A;--line:#272727;--accent:#EDEDED;--on-accent:#111111;--chip:#EDEDED;--chip-ink:#111111;--done:#7A7A7A;color-scheme:dark;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -446,6 +446,21 @@ nav button[aria-selected="true"] svg{stroke-width:2}
 #dock input{font-size:16px;padding:0 14px}
 #dock select{max-width:100px;font-size:13px;padding:0 8px}
 @media (prefers-reduced-motion:reduce){.pill,.radd,.main,.ghost,nav button{transition:none}}
+
+/* v3 : polish */
+.subrow[hidden],.bar[hidden]{display:none}
+#list .empty{text-align:center;padding:56px 24px 24px;line-height:1.5}
+.li{min-height:56px}
+.li .qty{margin-right:6px}
+main{padding-bottom:150px}
+main.nodock{padding-bottom:96px}
+body.dockopen main:not(.nodock){padding-bottom:230px}
+#dock{background:none;border:0;padding:0;pointer-events:none}
+#dockFab{position:absolute;right:16px;bottom:12px;width:52px;height:52px;border-radius:50%;padding:0;font-size:26px;line-height:1;pointer-events:auto;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#dock:not(.open) .addr{display:none}
+#dock.open{background:var(--bg);border-top:1px solid var(--line);padding:10px 16px 12px;pointer-events:auto}
+#dock.open #dockFab{display:none}
+body.store #dockFab{display:none}
 </style>
 </head>
 <body>
@@ -494,7 +509,7 @@ nav button[aria-selected="true"] svg{stroke-width:2}
     <button class="ghost" id="newRecipeBtn">+ Nouvelle recette</button>
   </section>
 </main>
-<div id="dock"><div class="in">
+<div id="dock"><button id="dockFab" class="main" type="button" aria-label="Ajouter un article" aria-expanded="false">+</button><div class="in">
   <div class="addr">
     <input id="newItem" placeholder="Ajouter un article" list="sugg" autocomplete="off" enterkeyhint="done">
     <select id="newCat" aria-label="Rayon"></select>
@@ -850,6 +865,7 @@ function renderList(){
   var total=S.list.length,done=S.list.filter(function(i){return i.done}).length,left=total-done;
   $("barfill").style.width=(total?Math.round(done/total*100):0)+"%";
   $("resume").textContent=total?done+" sur "+total+" dans le panier":"";
+  document.querySelector("#v-liste .subrow").hidden=!total;document.querySelector("#v-liste .bar").hidden=!total;
   
   var tc=$("tabcount");tc.textContent=left;tc.hidden=!left;
   $("lfoot").hidden=!total;if(!total){$("delConfirm").hidden=true;$("delList").hidden=false}
@@ -1583,6 +1599,16 @@ function submitItem(){
 }
 $("newItem").addEventListener("input",function(){var h=findHabit(this.value);if(h)$("newCat").value=h.cat});
 $("addBtn").addEventListener("click",submitItem);
+function openDock(){$("dock").classList.add("open");document.body.classList.add("dockopen");$("dockFab").setAttribute("aria-expanded","true");$("newItem").focus()}
+function closeDock(){$("dock").classList.remove("open");document.body.classList.remove("dockopen");$("dockFab").setAttribute("aria-expanded","false")}
+$("dockFab").addEventListener("click",openDock);
+document.addEventListener("pointerdown",function(e){
+  if(!$("dock").classList.contains("open"))return;
+  if($("dock").contains(e.target)||$("newItem").value.trim())return;
+  closeDock();
+},true);
+$("newItem").addEventListener("keydown",function(e){if(e.key==="Escape"){this.blur();closeDock()}});
+
 $("pSearch").addEventListener("input",function(){SQ=norm(this.value);renderChips()});
 $("newItem").addEventListener("keydown",function(e){if(e.key==="Enter")submitItem()});
 $("newRecipeBtn").addEventListener("click",function(){openRecipePage(null)});
@@ -1896,7 +1922,7 @@ function tab(which){
   from.classList.add("leaving",dir>0?"out-l":"out-r");
   to.hidden=false;to.classList.add(dir>0?"in-r":"in-l");
   cur=n;
-  $("dock").hidden=which!=="liste";document.querySelector("main").classList.toggle("nodock",which!=="liste");
+  $("dock").hidden=which!=="liste";closeDock();document.querySelector("main").classList.toggle("nodock",which!=="liste");
   TABS.forEach(function(t,i){$("t-"+t).setAttribute("aria-selected",i===n)});
   window.scrollTo(0,0);
   timer=setTimeout(settle,300);
