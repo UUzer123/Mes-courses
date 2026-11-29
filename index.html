@@ -11,7 +11,7 @@
 <title>Mes courses</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
 <style>
-:root{--bg:#0E0E0E;--surface:#171717;--ink:#EDEDED;--muted:#8A8A8A;--line:#272727;--accent:#EDEDED;--on-accent:#111111;--chip:#EDEDED;--chip-ink:#111111;--done:#7A7A7A;color-scheme:dark;
+:root{--bg:#0E0E0E;--surface:#171717;--ink:#EDEDED;--muted:#8A8A8A;--line:#272727;--accent:#F0A53A;--on-accent:#1A1100;--chip:#EDEDED;--chip-ink:#111111;--done:#7A7A7A;color-scheme:dark;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
@@ -465,6 +465,14 @@ body.dockopen main:not(.nodock){padding-bottom:230px}
 #dock.open{background:var(--bg);border-top:1px solid var(--line);padding:10px 16px 12px;pointer-events:auto}
 #dock.open #dockFab{display:none}
 body.store #dockFab{display:none}
+/* v5 : accent ambre */
+.li.done .box{color:var(--accent)}
+.bar i{background:var(--accent)}
+nav button[aria-selected="true"]{color:var(--accent)}
+.pill[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+@keyframes pop{0%{transform:scale(.55)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.li.pop .box{animation:pop .3s cubic-bezier(.2,.9,.3,1.4)}
+@media (prefers-reduced-motion:reduce){.li.pop .box{animation:none}}
 </style>
 </head>
 <body>
@@ -729,7 +737,7 @@ function inList(name){return S.list.some(function(i){return norm(i.name)===norm(
 function findHabit(name){return S.habits.filter(function(h){return norm(h.name)===norm(name)})[0]}
 
 function addToList(name,cat){
-  name=name.trim();if(!name||inList(name))return;
+  name=name.trim();if(!name||inList(name))return;buzz(10);
   var h=findHabit(name);
   if(!h){h={id:uid(),name:name,cat:cat,count:0};S.habits.push(h)}
   var ni={id:uid(),name:name,cat:h.cat,done:false,qty:1};if(h.note)ni.note=h.note;S.list.push(ni);
@@ -1106,6 +1114,7 @@ $("clist").addEventListener("click",function(e){
 $("cardview").addEventListener("click",function(){this.hidden=true});
 var TT=null;
 function hideToast(){$("toast").hidden=true}
+function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
 function toast(msg,act,fn){
   var t=$("toast");t.textContent="";t.appendChild(el("span",null,msg));
   if(act){var b=el("button",null,act);b.type="button";b.addEventListener("click",function(){fn();hideToast()});t.appendChild(b)}
@@ -1114,7 +1123,7 @@ function toast(msg,act,fn){
 }
 function snap(label){
   var js=JSON.stringify(S);
-  setTimeout(function(){toast(label,"Annuler",function(){S=JSON.parse(js);fixS();save();render();renderCards()})},0);
+  setTimeout(function(){toast(label,"Annuler",function(){buzz(14);S=JSON.parse(js);fixS();save();render();renderCards()})},0);
 }
 function fixS(){
   if(!S.habits)S.habits=[];if(!S.list)S.list=[];
@@ -1212,7 +1221,7 @@ document.addEventListener("click",function(e){if((QNOCLICK||RNC)&&e.target.close
 
 var QPSEL=1,QPREC=null;
 function addDish(id){
-  var r=recById(id);if(!r)return;
+  var r=recById(id);if(!r)return;buzz([10,40,10]);
   var had=S.dishes.indexOf(id)>=0,n=had?Math.min(20,getQ(id)+1):1;
   snap(n>1?"Plat ajouté à la liste (×"+n+")":"Plat ajouté à la liste");
   if(addRecipe(r,n)){save();render()}
@@ -1559,11 +1568,12 @@ document.addEventListener("click",function(e){
   if(a==="chip"){var h=S.habits.filter(function(x){return x.id===id})[0];if(h)addToList(h.name,h.cat)}
   else if(a==="toggle"){
     var it=null;S.list.forEach(function(i){if(i.id===id){i.done=!i.done;it=i}});
-    if(navigator.vibrate)navigator.vibrate(10);
+    buzz(it&&it.done?12:6);
     save();
     var row=t.closest(".li");
     if(row&&it&&!RM){
       row.classList.toggle("done",it.done);
+      if(it.done){row.classList.remove("pop");void row.offsetWidth;row.classList.add("pop");setTimeout(function(){row.classList.remove("pop")},350)}
       row.querySelector(".box").textContent=it.done?"✓":"";syncDishes();
       clearTimeout(window._rt);window._rt=setTimeout(renderFlip,500);
     }else render();
@@ -1925,7 +1935,7 @@ function settle(){
 }
 function tab(which){
   var n=TABS.indexOf(which);if(n<0||n===cur)return;
-  settle();
+  settle();buzz(5);
   var dir=n>cur?1:-1,from=$("v-"+TABS[cur]),to=$("v-"+which);
   from.classList.add("leaving",dir>0?"out-l":"out-r");
   to.hidden=false;to.classList.add(dir>0?"in-r":"in-l");
@@ -1957,6 +1967,8 @@ sp.addEventListener("animationend",function(e){if(e.animationName==="splashOut")
 sp.addEventListener("click",hideSplash);
 setTimeout(hideSplash,4000);
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+
+
 
 
 
