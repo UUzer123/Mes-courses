@@ -219,7 +219,7 @@ body.store #dock .addr{display:none}
 #qplist{display:flex;gap:6px}
 #qplist div{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;cursor:pointer}
 #qplist div.on{background:var(--ink);color:var(--on-accent);border-color:var(--ink)}
-#qsheet,#csheet,#asheet,#dsheet{position:fixed;inset:0;z-index:40}
+#qsheet,#csheet,#asheet,#dsheet,#thsheet{position:fixed;inset:0;z-index:40}
 #dsheet .two>*{height:44px;margin:0;padding:0 12px;border-radius:22px;font-size:15px}
 #dsheet .qs-back{background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:dlgBlur .25s ease}
 #dsheet .qs-panel{top:50%;bottom:auto;left:50%;right:auto;margin:0;width:min(300px,calc(100vw - 48px));border-radius:20px;padding:20px 16px 16px;box-shadow:0 12px 40px rgba(0,0,0,.35);transform:translate(-50%,-50%);animation:dlgIn .24s cubic-bezier(.2,.9,.3,1)}
@@ -559,6 +559,21 @@ body.store #dockFab{display:none}
 @keyframes qnIn{0%{opacity:0;transform:translateX(-18px);clip-path:inset(0 100% 0 0)}100%{opacity:.7;transform:none;clip-path:inset(0 0 0 0)}}
 .li.done .qn.qnin{display:inline-block;animation:qnIn .4s cubic-bezier(.2,.8,.25,1) .14s both}
 @media (prefers-reduced-motion:reduce){.li.done .qn.qnin{animation:none}}
+/* menu thème */
+#thsheet .qs-back{background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:dlgBlur .25s ease}
+#thsheet .qs-panel{top:50%;bottom:auto;left:50%;right:auto;margin:0;width:min(320px,calc(100vw - 48px));border-radius:20px;padding:20px 18px 18px;box-shadow:0 12px 40px rgba(0,0,0,.35);transform:translate(-50%,-50%);animation:dlgIn .24s cubic-bezier(.2,.9,.3,1)}
+#thsheet .qs-title{font-size:18px}
+.thlbl{color:var(--muted);font-size:13px;font-weight:600;margin:16px 0 8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.seg button{height:36px;border:0;border-radius:999px;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.sw{display:flex;justify-content:space-between;gap:6px}
+.sw button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;background:var(--sw);padding:0;cursor:pointer;box-shadow:0 0 0 1px var(--line)}
+.sw button[aria-pressed="true"]{border-color:var(--surface);box-shadow:0 0 0 2px var(--ink)}
+@media (prefers-reduced-motion:reduce){#thsheet .qs-back,#thsheet .qs-panel{animation:none}}
+.sw .cust{position:relative;background:conic-gradient(#f27d6b,#f0a53a,#6fcf97,#6fa8f5,#a98bf0,#ee82b4,#f27d6b)}
+.sw .cust.set{background:var(--sw)}
+.sw .cust input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
 </style>
 </head>
 <body>
@@ -577,7 +592,7 @@ body.store #dockFab{display:none}
     <button role="menuitem" data-m="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Carte</button>
     <button role="menuitem" data-m="backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11L12 15.5 16.5 11M5 20h14"/></svg>Sauvegarde</button>
     <button role="menuitem" data-m="tuto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v4h1"/></svg>Tutoriel</button>
-    <button role="menuitem" data-m="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z"/></svg><span id="themeLbl">Mode clair</span></button>
+    <button role="menuitem" data-m="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z"/></svg><span id="themeLbl">Thème</span></button>
   </div>
   <section id="v-liste">
     <h1>Ma liste</h1>
@@ -766,6 +781,17 @@ body.store #dockFab{display:none}
     <div class="qs-sub">Quantité · les ingrédients sont multipliés</div>
     <div class="wheel"><div class="wsel"></div><div class="wlist" id="wlist"></div></div>
     <div class="two"><button class="ghost" id="qsNo" style="margin-top:0">Annuler</button><button class="fin" id="qsOk">Ajouter</button></div>
+  </div>
+</div>
+<div id="thsheet" hidden role="dialog" aria-label="Thème">
+  <div class="qs-back"></div>
+  <div class="qs-panel">
+    <div class="qs-title">Thème</div>
+    <div class="thlbl">Affichage</div>
+    <div class="seg" id="thMode"><button type="button" data-t="dark" aria-pressed="true">Sombre</button><button type="button" data-t="light" aria-pressed="false">Clair</button></div>
+    <div class="thlbl">Couleur d'accent</div>
+    <div class="sw" id="thSw"></div>
+    <button class="main" id="thOk" type="button" style="width:100%;margin-top:18px;height:44px;border-radius:22px;font-size:15px">Terminé</button>
   </div>
 </div>
 <div id="dsheet" hidden role="alertdialog" aria-label="Confirmer la suppression">
@@ -1219,8 +1245,35 @@ function getTheme(){try{return localStorage.getItem(THEME_KEY)==="light"?"light"
 function applyTheme(t){
   var r=document.documentElement;if(t==="light")r.dataset.theme="light";else delete r.dataset.theme;
   var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#F5F5F3":"#111111");
-  var l=document.getElementById("themeLbl");if(l)l.textContent=t==="light"?"Mode sombre":"Mode clair"
+  applyAccent();syncThemeUI()
 }
+var ACC_KEY="courses-accent";
+var ACC=[["ambre","Ambre","#F0A53A","#C47A00"],["corail","Corail","#F27D6B","#D2503C"],["rose","Rose","#EE82B4","#C93B83"],["vert","Vert","#6FCF97","#2E8B57"],["bleu","Bleu","#6FA8F5","#2F6FD0"],["violet","Violet","#A98BF0","#7646D6"],["neutre","Neutre","#EDEDED","#141414"]];
+function getCustom(){try{var h=localStorage.getItem("courses-accent-hex");if(/^#[0-9a-fA-F]{6}$/.test(h))return h}catch(e){}return null}
+function getAccent(){try{var a=localStorage.getItem(ACC_KEY);if(a==="custom"&&getCustom())return a;if(ACC.some(function(x){return x[0]===a}))return a}catch(e){}return"ambre"}
+function toHsl(hex){var n=parseInt(hex.slice(1),16),r=(n>>16)/255,g=((n>>8)&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,h=0,s=0,d=mx-mn;if(d){s=d/(1-Math.abs(2*l-1));if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,s,l]}
+function fromHsl(h,s,l){var c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2,r=0,g=0,b=0;if(h<60){r=c;g=x}else if(h<120){r=x;g=c}else if(h<180){g=c;b=x}else if(h<240){g=x;b=c}else if(h<300){r=x;b=c}else{r=c;b=x}function f(v){return Math.round((v+m)*255).toString(16).padStart(2,"0")}return"#"+f(r)+f(g)+f(b)}
+function fitCustom(hex,light){var a=toHsl(hex),l=a[2];if(light){if(l>0.42)l=0.42}else{if(l<0.62)l=0.62}return fromHsl(a[0],a[1],l)}
+function onColor(hex){var n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255,l=(0.2126*r+0.7152*g+0.0722*b)/255;return l>0.6?"#1A1100":"#FFFFFF"}
+function applyAccent(){
+  var id=getAccent(),a=ACC.filter(function(x){return x[0]===id})[0]||ACC[0],light=getTheme()==="light",c=id==="custom"?fitCustom(getCustom(),light):(light?a[3]:a[2]),st=document.documentElement.style;
+  st.setProperty("--amber",c);st.setProperty("--on-amber",onColor(c));
+}
+function syncThemeUI(){
+  var t=getTheme(),a=getAccent();
+  document.querySelectorAll("#thMode button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.t===t))});
+  document.querySelectorAll("#thSw button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.a===a))});
+  var cu=document.querySelector("#thSw .cust");if(cu){var h=getCustom();if(h)cu.style.setProperty("--sw",h);else cu.style.removeProperty("--sw");cu.classList.toggle("set",!!h)}
+}
+function buildThemeUI(){
+  var box=$("thSw");box.textContent="";
+  ACC.forEach(function(a){var b=el("button",null);b.type="button";b.dataset.a=a[0];b.setAttribute("aria-label",a[1]);b.title=a[1];b.style.setProperty("--sw",a[2]);box.appendChild(b)});
+  var cb=el("button","cust");cb.type="button";cb.dataset.a="custom";cb.setAttribute("aria-label","Couleur personnalisée");cb.title="Personnalisée";
+  var ci=el("input");ci.type="color";ci.id="thCustom";ci.value=getCustom()||"#F0A53A";ci.setAttribute("aria-label","Choisir une couleur");cb.appendChild(ci);box.appendChild(cb);
+  syncThemeUI();
+}
+function openThemeSheet(){$("thsheet").hidden=false;syncThemeUI()}
+function closeThemeSheet(){$("thsheet").hidden=true}
 applyTheme(getTheme());
 function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
 function toast(msg,act,fn){
@@ -1982,7 +2035,7 @@ $("menu").addEventListener("click",function(e){
   else if(b.dataset.m==="prices"){renderPrices();openOvl("prices")}
   else if(b.dataset.m==="tuto")openTuto();
   else if(b.dataset.m==="backup")openOvl("backup");
-  else if(b.dataset.m==="theme"){var n=getTheme()==="light"?"dark":"light";try{localStorage.setItem(THEME_KEY,n)}catch(e){}applyTheme(n)}
+  else if(b.dataset.m==="theme")openThemeSheet()
   else{renderCards();openOvl("cards")}
 });
 document.addEventListener("click",function(e){
@@ -2108,6 +2161,13 @@ document.addEventListener("touchend",function(e){
   var n=cur+(dx<0?1:-1);if(n>=0&&n<TABS.length)tab(TABS[n]);
 },{passive:true});
 fillCats($("sCat"));fillCats($("rCat"));fillCats($("newCat"));$("newCat").value="Autre";$("rCat").value="Autre";
+buildThemeUI();
+$("thMode").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;try{localStorage.setItem(THEME_KEY,b.dataset.t)}catch(x){}applyTheme(b.dataset.t);buzz(6)});
+$("thSw").addEventListener("input",function(e){if(e.target.id!=="thCustom")return;try{localStorage.setItem("courses-accent-hex",e.target.value);localStorage.setItem(ACC_KEY,"custom")}catch(x){}applyAccent();syncThemeUI()});
+$("thSw").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.dataset.a==="custom")return;try{localStorage.setItem(ACC_KEY,b.dataset.a)}catch(x){}applyAccent();syncThemeUI();buzz(6)});
+$("thOk").addEventListener("click",closeThemeSheet);
+document.querySelector("#thsheet .qs-back").addEventListener("click",closeThemeSheet);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeThemeSheet()});
 load();render();
 var sp=$("splash");
 function hideSplash(){if(sp&&sp.parentNode){sp.parentNode.removeChild(sp);sp=null}}
