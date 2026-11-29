@@ -541,6 +541,16 @@ body.store #dockFab{display:none}
 .foot .lnk::before{width:22px;height:22px}
 .foot #shareBtn{margin-left:-8px}
 .foot .lnk.i-trash{margin-right:-8px}
+/* recettes : stepper − n + */
+.rq{flex:none;display:inline-flex;align-items:center;height:36px;border:1px solid var(--line);border-radius:999px}
+.rq button{width:34px;height:36px;background:none;border:0;border-radius:50%;font:inherit;font-size:19px;line-height:1;color:var(--muted);cursor:pointer;padding:0}
+.rq button:active{color:var(--ink)}
+.rq button:focus-visible{outline:3px solid var(--accent);outline-offset:-2px}
+.rqn{min-width:16px;text-align:center;font-size:15px;font-weight:600}
+/* bouton + : plus ambre sur fond discret */
+#dockFab{background:var(--surface);color:var(--amber);border:1px solid var(--line);font-size:28px;font-weight:300;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+#dockFab:active{transform:scale(.94)}
+#addProdBtn{color:var(--amber)}
 </style>
 </head>
 <body>
@@ -578,7 +588,7 @@ body.store #dockFab{display:none}
   <section id="v-produits" hidden>
     <h1>Mes produits</h1>
     <p class="sub hsub" id="pSub"></p>
-    <div class="srow"><input id="pSearch" type="search" class="psearch" placeholder="Rechercher un produit" autocomplete="off" enterkeyhint="search"><button class="scanb" id="scanBtn" type="button" aria-label="Scanner un code-barres"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></button></div>
+    <div class="srow"><input id="pSearch" type="search" class="psearch" placeholder="Rechercher un produit" autocomplete="off" enterkeyhint="search"><button class="scanb" id="addProdBtn" type="button" aria-label="Ajouter un article"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="scanb" id="scanBtn" type="button" aria-label="Scanner un code-barres"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></button></div>
     <div id="chips"></div>
   </section>
   <section id="v-recettes" hidden>
@@ -801,12 +811,14 @@ function seedRecipes(){
   ];
 }
 function load(){try{S=JSON.parse(localStorage.getItem("courses-v1")||"null")}catch(e){S=null}
-  if(!S||!S.habits||!S.list)S=seed();
+  var fresh=!S||!S.habits||!S.list;
+  if(fresh)S=seed();
   if(!S.recipes)S.recipes=seedRecipes();
   if(!S.plan||S.plan.length!==7)S.plan=[[],[],[],[],[],[],[]];
   if(!S.dishes)S.dishes=[];
   if(!S.cards)S.cards=[];
-  if(!S.dishQty)S.dishQty={};if(!S.codes)S.codes={};}
+  if(!S.dishQty)S.dishQty={};if(!S.codes)S.codes={};
+  if(fresh){["Omelette","Pancakes"].forEach(function(n){var r=S.recipes.filter(function(x){return x.name===n})[0];if(r)addRecipe(r,1)});try{save()}catch(e){}}}
 function save(){try{localStorage.setItem("courses-v1",JSON.stringify(S))}catch(e){}}
 function $(id){return document.getElementById(id)}
 function norm(s){return s.trim().toLowerCase()}
@@ -1365,7 +1377,7 @@ function rFold(d){
   a.onfinish=function(){d.open=false;d._closing=false;d.classList.remove("closing");a.cancel();b.style.overflow="";if(d._a===a)d._a=null};
 }
 document.addEventListener("click",function(e){
-  var t=e.target;if(!t.closest||t.closest(".radd"))return;
+  var t=e.target;if(!t.closest||t.closest(".radd,.rq"))return;
   var sm=t.closest("#recipes details.rcp>summary");if(!sm)return;
   e.preventDefault();
   var d=sm.parentNode;
@@ -1374,7 +1386,7 @@ document.addEventListener("click",function(e){
 var RLP=null,RDR=null,RNC=false;
 function rStart(e){
   if(e.type==="mousedown"&&e.button!==0)return;
-  var t=e.target;if(!t.closest||t.closest(".radd"))return;
+  var t=e.target;if(!t.closest||t.closest(".radd,.rq"))return;
   var sm=t.closest("#recipes details.rcp>summary");if(!sm)return;
   var f=sm.parentNode,p=pxy(e);
   RLP={f:f,x:p.x,y:p.y,t:setTimeout(rBegin,450),w:setTimeout(function(){f.classList.add("wig")},130)};
@@ -1563,8 +1575,16 @@ function renderRecipes(){
     var nm=el("span","rn");nm.appendChild(el("span","rt",r.name));
     var q=S.dishes.indexOf(r.id)>=0?getQ(r.id):0;
     nm.appendChild(el("small",null,r.items.length+(r.items.length>1?" ingrédients":" ingrédient")+""));
-    if(q){var sm2=nm.lastChild;sm2.appendChild(document.createTextNode(" · "));sm2.appendChild(el("span","inl","dans la liste"+(q>1?" ×"+q:"")))}
-    var add=el("button","radd","+");add.type="button";add.dataset.act="usereci";add.dataset.id=r.id;add.setAttribute("aria-label","Ajouter "+r.name+" à la liste");
+    if(q){var sm2=nm.lastChild;sm2.appendChild(document.createTextNode(" · "));sm2.appendChild(el("span","inl","en liste"))}
+    var add;
+    if(q>0){
+      add=el("span","rq");
+      var rm=el("button",null,"−");rm.type="button";rm.dataset.act="recminus";rm.dataset.id=r.id;rm.setAttribute("aria-label","Retirer un "+r.name);
+      var rp=el("button",null,"+");rp.type="button";rp.dataset.act="usereci";rp.dataset.id=r.id;rp.setAttribute("aria-label","Ajouter un "+r.name);
+      add.appendChild(rm);add.appendChild(el("span","rqn",String(q)));add.appendChild(rp);
+    }else{
+      add=el("button","radd","+");add.type="button";add.dataset.act="usereci";add.dataset.id=r.id;add.setAttribute("aria-label","Ajouter "+r.name+" à la liste");
+    }
     sm.appendChild(nm);sm.appendChild(add);d.appendChild(sm);
     var body=el("div","rbody"),ul=el("ul");
     r.items.forEach(function(it){var li=el("li");li.appendChild(el("span",null,it.name));;ul.appendChild(li)});
@@ -1677,6 +1697,7 @@ document.addEventListener("click",function(e){
   else if(a==="qplus"||a==="qminus"){S.list.forEach(function(i){if(i.id===id){var q=(i.qty||1)+(a==="qplus"?1:-1);i.qty=Math.max(1,Math.min(99,q))}});save();render()}
   else if(a==="deldish"){removeDish(id)}
   else if(a==="editreci"){editRecipe(id)}
+  else if(a==="recminus"){var rr=recById(id);if(rr){var nn=getQ(id)-1;buzz(8);if(nn<1)removeDish(id);else{snap("×"+nn);if(addRecipe(rr,nn)){save();render()}}}}
   else if(a==="usereci")addDish(id)
   else if(a==="delreci"){var dr=S.recipes.filter(function(r){return r.id===id})[0];if(dr)confirmDel("Supprimer « "+dr.name+" » ?","Cette recette sera supprimée.",function(){snap("Recette supprimée");S.recipes=S.recipes.filter(function(r){return r.id!==id});save();render()})}
   else if(a==="rpick"){var hh=S.habits.filter(function(x){return x.id===id})[0];if(hh)pushDraft(hh.name,hh.cat)}
@@ -1719,6 +1740,7 @@ function openDock(cat){$("newItem").value="";$("aPrice").value="";$("aNote").val
 function closeDock(){$("asheet").hidden=true}
 document.querySelector("#asheet .qs-back").addEventListener("click",closeDock);
 $("dockFab").addEventListener("click",function(){openDock()});
+$("addProdBtn").addEventListener("click",function(){openDock()});
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function splitSpoken(t){return t.split(/,|;|\bet\b|\bpuis\b/i).map(function(x){return x.trim().replace(/^(?:(?:du|de la|des|une|un|les|le|la)\s+|(?:de l|l)['’])/i,"").trim()}).filter(Boolean).map(function(x){return x.charAt(0).toUpperCase()+x.slice(1)})}
 (function(){
