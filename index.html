@@ -219,7 +219,15 @@ body.store #dock .addr{display:none}
 #qplist{display:flex;gap:6px}
 #qplist div{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;cursor:pointer}
 #qplist div.on{background:var(--ink);color:var(--on-accent);border-color:var(--ink)}
-#qsheet,#csheet,#asheet{position:fixed;inset:0;z-index:40}
+#qsheet,#csheet,#asheet,#dsheet{position:fixed;inset:0;z-index:40}
+#dsheet .two>*{height:44px;margin:0;padding:0 12px;border-radius:22px;font-size:15px}
+#dsheet .qs-back{background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:dlgBlur .25s ease}
+#dsheet .qs-panel{top:50%;bottom:auto;left:50%;right:auto;margin:0;width:min(300px,calc(100vw - 48px));border-radius:20px;padding:20px 16px 16px;box-shadow:0 12px 40px rgba(0,0,0,.35);transform:translate(-50%,-50%);animation:dlgIn .24s cubic-bezier(.2,.9,.3,1)}
+#dsheet .qs-title{font-size:18px}
+#dsheet .qs-sub{margin:4px 0 0}
+@keyframes dlgIn{from{opacity:0;transform:translate(-50%,-47%) scale(.95)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes dlgBlur{from{opacity:0;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}to{opacity:1;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}}
+@media (prefers-reduced-motion:reduce){#dsheet .qs-back,#dsheet .qs-panel{animation:none}}
 #asheet .qs-panel{max-height:92vh;overflow-y:auto}
 .fld{display:block;position:relative;font-weight:400}
 .fld .ph{position:absolute;left:15px;top:27px;transform:translateY(-50%);color:var(--muted);font-size:16px;pointer-events:none;white-space:nowrap}
@@ -715,6 +723,14 @@ body.store #dockFab{display:none}
     <div class="qs-sub">Quantité · les ingrédients sont multipliés</div>
     <div class="wheel"><div class="wsel"></div><div class="wlist" id="wlist"></div></div>
     <div class="two"><button class="ghost" id="qsNo" style="margin-top:0">Annuler</button><button class="fin" id="qsOk">Ajouter</button></div>
+  </div>
+</div>
+<div id="dsheet" hidden role="alertdialog" aria-label="Supprimer le produit">
+  <div class="qs-back"></div>
+  <div class="qs-panel">
+    <div class="qs-title" id="dsName"></div>
+    <div class="qs-sub">Ce produit sera retiré de Mes produits.</div>
+    <div class="two" style="margin-top:16px"><button class="ghost" id="dsNo" type="button" style="margin-top:0">Annuler</button><button class="fin" id="dsYes" type="button">Supprimer</button></div>
   </div>
 </div>
 <div id="csheet" hidden role="dialog" aria-label="Changer de rayon">
@@ -1640,7 +1656,7 @@ document.addEventListener("click",function(e){
   else if(a==="deldraft"){DRAFT.splice(parseInt(id,10),1);renderDraft()}
   else if(a==="habitplus"){var hp=S.habits.filter(function(h){return h.id===id})[0],lp=hp&&S.list.filter(function(i){return norm(i.name)===norm(hp.name)})[0];if(lp){lp.qty=Math.min(99,(lp.qty||1)+1);lp.done=false;buzz(10);save();render()}}
   else if(a==="habitminus"){var hm=S.habits.filter(function(h){return h.id===id})[0],lm=hm&&S.list.filter(function(i){return norm(i.name)===norm(hm.name)})[0];if(lm&&(lm.qty||1)>1){lm.qty-=1;buzz(6);save();render()}}
-  else if(a==="delhabit"){S.habits=S.habits.filter(function(h){return h.id!==id});save();render()}
+  else if(a==="delhabit"){var dh=S.habits.filter(function(h){return h.id===id})[0];if(dh){DELID=id;$("dsName").textContent="Supprimer « "+dh.name+" » ?";$("dsheet").hidden=false;$("dsYes").focus()}}
 });
 document.addEventListener("change",function(e){
   var t=e.target;if(!t.dataset||!t.dataset.habit)return;
@@ -1649,6 +1665,15 @@ document.addEventListener("change",function(e){
   if(t.checked)addToList(h.name,h.cat);
   else{S.list=S.list.filter(function(i){return norm(i.name)!==norm(h.name)});save();render()}
 });
+var DELID=null;
+function closeDel(){$("dsheet").hidden=true;DELID=null}
+$("dsNo").addEventListener("click",closeDel);
+document.querySelector("#dsheet .qs-back").addEventListener("click",closeDel);
+$("dsYes").addEventListener("click",function(){
+  var id=DELID;closeDel();if(!id)return;
+  snap("Produit supprimé");S.habits=S.habits.filter(function(h){return h.id!==id});save();render();
+});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("dsheet").hidden)closeDel()});
 function parsePrice(v){var x=parseFloat(String(v||"").replace(",","."));return isNaN(x)||x<=0?null:Math.round(x*100)/100}
 function submitItem(){
   var v=$("newItem").value.trim().replace(/\s+/g," ");if(!v)return;
@@ -2017,7 +2042,7 @@ document.addEventListener("touchstart",function(e){
   tx=e.touches[0].clientX;ty=e.touches[0].clientY;
 },{passive:true});
 document.addEventListener("touchend",function(e){
-  if(!tk||DR||document.querySelector("#plan:not([hidden]),.ov:not([hidden]),#asheet:not([hidden]),#qsheet:not([hidden]),#csheet:not([hidden]),#qpop:not([hidden])"))return;
+  if(!tk||DR||document.querySelector("#plan:not([hidden]),.ov:not([hidden]),#asheet:not([hidden]),#dsheet:not([hidden]),#qsheet:not([hidden]),#csheet:not([hidden]),#qpop:not([hidden])"))return;
   var c=e.changedTouches[0],dx=c.clientX-tx,dy=c.clientY-ty;
   if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.6)return;
   var n=cur+(dx<0?1:-1);if(n>=0&&n<TABS.length)tab(TABS[n]);
@@ -2029,20 +2054,6 @@ function hideSplash(){if(sp&&sp.parentNode){sp.parentNode.removeChild(sp);sp=nul
 sp.addEventListener("animationend",function(e){if(e.animationName==="splashOut")hideSplash()});
 sp.addEventListener("click",hideSplash);
 setTimeout(hideSplash,4000);
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 </script>
 </body>
