@@ -20,6 +20,10 @@ main{max-width:560px;margin:0 auto;padding:20px 16px 230px;position:relative;ove
 main.nodock{padding-bottom:96px}
 body{overflow-x:hidden}
 h1{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px}
+/* v4 : entêtes produits / recettes */
+#v-produits h1,#v-recettes h1{margin:12px 0 2px}
+.hsub{margin:0 0 22px}
+#v-recettes #recipes{margin-top:0}
 .sub{color:var(--muted);margin:0 0 12px}
 .subrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
 .subrow .sub{margin:0}
@@ -500,11 +504,13 @@ body.store #dockFab{display:none}
   </section>
   <section id="v-produits" hidden>
     <h1>Mes produits</h1>
+    <p class="sub hsub" id="pSub"></p>
     <div class="srow"><input id="pSearch" type="search" class="psearch" placeholder="Rechercher un produit" autocomplete="off" enterkeyhint="search"><button class="scanb" id="scanBtn" type="button" aria-label="Scanner un code-barres"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></button></div>
     <div id="chips"></div>
   </section>
   <section id="v-recettes" hidden>
     <h1>Mes recettes</h1>
+    <p class="sub hsub" id="rSub"></p>
     <div id="recipes"></div>
     <button class="ghost" id="newRecipeBtn">+ Nouvelle recette</button>
   </section>
@@ -1530,7 +1536,9 @@ function saveRecipe(){
   DRAFT.forEach(function(x){if(!findHabit(x.name))S.habits.push({id:uid(),name:x.name,cat:x.cat,count:0})});
   closeForm();save();render();
 }
-function render(){renderChips();renderList();renderRecipes();fillSugg()}
+function plur(n,w){return n+" "+w+(n>1?"s":"")}
+function renderHeads(){var p=$("pSub"),r=$("rSub");if(p)p.textContent=S.habits.length?plur(S.habits.length,"produit"):"Aucun produit";if(r)r.textContent=S.recipes.length?plur(S.recipes.length,"recette"):"Aucune recette"}
+function render(){renderChips();renderList();renderRecipes();renderHeads();fillSugg()}
 
 function finish(){
   var done=S.list.filter(function(i){return i.done});
@@ -1949,6 +1957,8 @@ sp.addEventListener("animationend",function(e){if(e.animationName==="splashOut")
 sp.addEventListener("click",hideSplash);
 setTimeout(hideSplash,4000);
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+
+
 
 
 </script>
