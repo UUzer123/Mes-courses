@@ -11,7 +11,7 @@
 <title>Mes courses</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
 <style>
-:root{--bg:#0E0E0E;--surface:#171717;--ink:#EDEDED;--muted:#8A8A8A;--line:#272727;--accent:#F0A53A;--on-accent:#1A1100;--chip:#EDEDED;--chip-ink:#111111;--done:#7A7A7A;color-scheme:dark;
+:root{--bg:#0E0E0E;--surface:#171717;--ink:#EDEDED;--muted:#8A8A8A;--line:#272727;--accent:#EDEDED;--on-accent:#111111;--amber:#F0A53A;--on-amber:#1A1100;--chip:#EDEDED;--chip-ink:#111111;--done:#7A7A7A;color-scheme:dark;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
@@ -466,10 +466,9 @@ body.dockopen main:not(.nodock){padding-bottom:230px}
 #dock.open #dockFab{display:none}
 body.store #dockFab{display:none}
 /* v5 : accent ambre */
-.li.done .box{color:var(--accent)}
-.bar i{background:var(--accent)}
-nav button[aria-selected="true"]{color:var(--accent)}
-.pill[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.li.done .box{color:var(--amber)}
+.bar i{background:var(--amber)}
+.pill[aria-pressed="true"]{background:var(--amber);color:var(--on-amber);border-color:var(--amber)}
 @keyframes pop{0%{transform:scale(.55)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
 .li.pop .box{animation:pop .3s cubic-bezier(.2,.9,.3,1.4)}
 @media (prefers-reduced-motion:reduce){.li.pop .box{animation:none}}
@@ -1967,6 +1966,8 @@ sp.addEventListener("animationend",function(e){if(e.animationName==="splashOut")
 sp.addEventListener("click",hideSplash);
 setTimeout(hideSplash,4000);
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+
+
 
 
 
