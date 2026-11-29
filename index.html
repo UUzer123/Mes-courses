@@ -429,6 +429,24 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media (prefers-reduced-motion:reduce){.in-r,.in-l,.out-l,.out-r{animation:none}}
 [hidden]{display:none!important}
 .li .del,.opt .del,.recipe .del,.row .del{min-width:44px;min-height:44px;margin:-12px -12px -12px 0;display:inline-flex;align-items:center;justify-content:center}
+
+/* v2 : finitions */
+button,summary,.li,.opt{-webkit-tap-highlight-color:transparent}
+.pill,.radd,.main,.ghost,nav button,.scanb,.lnk{transition:transform .12s ease,background .2s ease,color .2s ease}
+.pill:active,.radd:active,.main:active,.ghost:active,.scanb:active{transform:scale(.95)}
+nav button svg{position:relative;z-index:1}
+nav button::before{content:"";position:absolute;top:5px;left:50%;width:56px;height:30px;margin-left:-28px;border-radius:15px;background:var(--line);opacity:0;transition:opacity .2s ease}
+nav button[aria-selected="true"]::before{opacity:1}
+nav button[aria-selected="true"] svg{stroke-width:2}
+.li:active{background:rgba(255,255,255,.03)}
+.li.done .qty{display:none}
+.grp{font-weight:600;letter-spacing:.02em;padding-top:22px}
+.grp span:last-child{font-variant-numeric:tabular-nums}
+#dock{padding:10px 16px 12px}
+#dock input{font-size:16px;padding:0 14px}
+#dock select{max-width:100px;font-size:13px;padding:0 8px}
+main>section:not([hidden]){animation:fadeIn .2s ease}
+@media (prefers-reduced-motion:reduce){main>section:not([hidden]){animation:none}.pill,.radd,.main,.ghost,nav button{transition:none}}
 </style>
 </head>
 <body>
