@@ -8,6 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Courses">
+<script>try{if(localStorage.getItem("courses-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <title>Mes courses</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
 <style>
@@ -490,7 +491,7 @@ body.store #dockFab{display:none}
 /* v7 : page Ajouter */
 /* v10 : mode clair */
 :root{--hl:rgba(255,255,255,.03);--fab-shadow:0 6px 18px rgba(0,0,0,.45)}
-:root[data-theme="light"]{--bg:#F5F5F3;--surface:#FFFFFF;--ink:#141414;--muted:#6B6B68;--line:#E2E2DE;--accent:#141414;--on-accent:#FFFFFF;--amber:#C47A00;--on-amber:#1A1100;--chip:#141414;--chip-ink:#FFFFFF;--done:#8A8A86;--hl:rgba(0,0,0,.04);--fab-shadow:0 6px 16px rgba(0,0,0,.18);color-scheme:light}
+:root[data-theme="light"]{--bg:#F5F5F3;--surface:#FFFFFF;--ink:#141414;--muted:#6B6B68;--line:#E2E2DE;--accent:#141414;--on-accent:#FFFFFF;--amber:#C47A00;--on-amber:#1A1100;--chip:#141414;--chip-ink:#FFFFFF;--done:#8A8A86;--hl:rgba(0,0,0,.04);--fab-shadow:0 6px 16px rgba(0,0,0,.18);color-scheme:only light}
 </style>
 </head>
 <body>
@@ -2006,6 +2007,8 @@ sp.addEventListener("animationend",function(e){if(e.animationName==="splashOut")
 sp.addEventListener("click",hideSplash);
 setTimeout(hideSplash,4000);
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+
+
 
 
 
