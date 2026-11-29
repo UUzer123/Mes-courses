@@ -551,6 +551,14 @@ body.store #dockFab{display:none}
 #dockFab{background:var(--surface);color:var(--amber);border:1px solid var(--line);font-size:28px;font-weight:300;box-shadow:0 6px 20px rgba(0,0,0,.28)}
 #dockFab:active{transform:scale(.94)}
 #addProdBtn{color:var(--amber)}
+/* notification discrète */
+#toast{background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.22);padding:8px 8px 8px 16px;gap:10px;font-size:13px;font-weight:500}
+#toast button{color:var(--ink);text-decoration:none;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;background:var(--hl)}
+#toast button:active{background:var(--line)}
+/* confirmation : touches d'ambre */
+#dsheet .qs-panel::before{content:"";display:block;width:26px;height:26px;margin:0 auto 10px;background:var(--amber);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6'/%3E%3Cpath d='M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6'/%3E%3Cpath d='M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E") center/contain no-repeat}
+#dsheet .fin{background:var(--amber);color:var(--on-amber);border-color:var(--amber)}
+#dsheet .ghost{border-color:var(--line)}
 </style>
 </head>
 <body>
@@ -603,8 +611,7 @@ body.store #dockFab{display:none}
 <div id="asheet" hidden role="dialog" aria-label="Nouveau produit">
   <div class="qs-back"></div>
   <div class="qs-panel">
-    <div class="qs-title">Nouveau produit</div>
-    <div class="csl" style="margin-top:12px"><span>Nom</span><div class="nrow"><input id="newItem" class="csnote" placeholder="Nom du produit" list="sugg" autocomplete="off" enterkeyhint="next" aria-label="Nom du produit"><button class="micb" id="micBtn" type="button" aria-label="Dicter des articles" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div></div>
+    <div class="csl" style="margin-top:0"><span>Nom</span><div class="nrow"><input id="newItem" class="csnote" placeholder="Nom du produit" list="sugg" autocomplete="off" enterkeyhint="next" aria-label="Nom du produit"><button class="micb" id="micBtn" type="button" aria-label="Dicter des articles" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div></div>
     <label class="csl"><span>Prix</span><span class="fld"><input id="aPrice" class="csnote" inputmode="decimal" placeholder=" " autocomplete="off" enterkeyhint="next"><span class="ph" aria-hidden="true">En € <i>(facultatif)</i></span></span></label>
     <label class="csl"><span>Notes</span><span class="fld"><input id="aNote" class="csnote" placeholder=" " maxlength="60" autocomplete="off" enterkeyhint="done"><span class="ph" aria-hidden="true">2 kg, bio… <i>(facultatif)</i></span></span></label>
     <label class="csl"><span>Rayon</span><select id="newCat" class="csnote"></select></label>
