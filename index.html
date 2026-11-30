@@ -252,7 +252,7 @@ body.store #dock .addr{display:none}
 #sRes{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:8px}
 #sRes[hidden]{display:none}
 .csrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
-.csrow .ghost{margin:0;flex:none;width:auto;border:0;background:none;padding:8px 0;color:var(--muted);font-weight:400;font-size:14px;text-decoration:none;cursor:pointer}
+.csrow .ghost{margin:0;flex:none;width:auto;border:0;background:none;padding:8px 0;color:var(--amber);font-weight:400;font-size:15px;text-decoration:none;cursor:pointer}
 .csrow .scanb{width:32px;height:32px;border:0;background:none;color:var(--muted);opacity:.7}
 .csrow .scanb svg{width:18px;height:18px}
 #sBrief{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted)}
@@ -854,11 +854,10 @@ body.store #dockFab{display:none}
   <div class="qs-back"></div>
   <div class="qs-panel">
     <div class="cshead"><div class="qs-title" id="csName"></div><input id="csNameIn" class="csnote" hidden maxlength="60" autocomplete="off" enterkeyhint="done" aria-label="Nom du produit"><button id="csPen" class="pen" type="button" aria-label="Renommer le produit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button></div>
-    <div class="qs-sub">Prix, notes et rayon</div>
-    <label class="csl"><span>Prix</span><input id="csPrice" class="csnote" inputmode="decimal" placeholder="Prix (€)" autocomplete="off" enterkeyhint="done"></label>
-    <label class="csl"><span>Notes</span><input id="csNote" class="csnote" placeholder="Notes (2 kg, bio…)" maxlength="60" autocomplete="off" enterkeyhint="done"></label>
+    <label class="csl" style="margin-top:14px"><input id="csPrice" aria-label="Prix" class="csnote" inputmode="decimal" placeholder="Prix (€)" autocomplete="off" enterkeyhint="done"></label>
+    <label class="csl"><input id="csNote" aria-label="Notes" class="csnote" placeholder="Notes (2 kg, bio…)" maxlength="60" autocomplete="off" enterkeyhint="done"></label>
     <div class="csrow"><button class="ghost" id="csFiche" type="button">Afficher la fiche produit</button><button class="scanb" id="csScan" type="button" aria-label="Scanner le code-barres"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></button></div>
-    <label class="csl"><span>Rayon</span><select id="csCat" class="csnote"></select></label>
+    <label class="csl"><select id="csCat" aria-label="Rayon" class="csnote"></select></label>
     <button class="main" id="csOk" type="button" style="width:100%">OK</button>
   </div>
 </div>
@@ -2220,6 +2219,21 @@ document.addEventListener("touchend",function(e){
   var n=cur+(dx<0?1:-1);if(n>=0&&n<TABS.length)tab(TABS[n]);
 },{passive:true});
 fillCats($("sCat"));fillCats($("rCat"));fillCats($("newCat"));$("newCat").value="Autre";$("rCat").value="Autre";
+/* bouton retour du téléphone : revient en arrière au lieu de quitter */
+function topLayer(){
+  var L=[["dsheet",closeDel],["thsheet",closeThemeSheet],["csheet",closeCat],["qsheet",closeQty],["qpop",closeQP],["asheet",closeDock],["cardview",function(){$("cardview").hidden=true}],["fiche",function(){$("fiche").hidden=true}],["scan",closeScan],["rpage",closeForm],["plan",closePlan],["prices",function(){$("prices").hidden=true}],["cards",function(){$("cards").hidden=true}],["backup",function(){$("backup").hidden=true}],["tuto",function(){$("tuto").hidden=true}],["menu",function(){$("menu").hidden=true}]];
+  for(var i=0;i<L.length;i++){var e=$(L[i][0]);if(e&&!e.hidden)return L[i][1]}
+  return null;
+}
+try{
+  history.replaceState({app:1},"");history.pushState({app:2},"");
+  window.addEventListener("popstate",function(){
+    var c=topLayer();
+    if(c){c();try{history.pushState({app:2},"")}catch(e){}return}
+    if(cur!==0){tab("liste");try{history.pushState({app:2},"")}catch(e){}return}
+    history.back();
+  });
+}catch(e){}
 buildThemeUI();
 $("thMode").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;try{localStorage.setItem(THEME_KEY,b.dataset.t)}catch(x){}applyTheme(b.dataset.t);buzz(6)});
 $("thSw").addEventListener("input",function(e){if(e.target.id!=="thCustom")return;try{localStorage.setItem("courses-accent-hex",e.target.value);localStorage.setItem(ACC_KEY,"custom")}catch(x){}applyAccent();syncThemeUI()});
