@@ -525,7 +525,7 @@ body.store #dockFab{display:none}
 #v-recettes .ghost{margin-top:12px}
 /* actions discrètes avec icône */
 .lnk{text-decoration:none;gap:7px;padding:8px 10px;border-radius:999px;font-size:14px}
-.lnk::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;opacity:.9}
+.lnk[class*=" i-"]::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;opacity:.9}
 .lnk:active{color:var(--ink);background:var(--hl)}
 .lnk.i-share{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V4M8 8l4-4 4 4'/%3E%3Cpath d='M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'/%3E%3C/svg%3E")}
 .lnk.i-trash{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6'/%3E%3Cpath d='M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E")}
@@ -574,6 +574,54 @@ body.store #dockFab{display:none}
 .sw .cust{position:relative;background:conic-gradient(#f27d6b,#f0a53a,#6fcf97,#6fa8f5,#a98bf0,#ee82b4,#f27d6b)}
 .sw .cust.set{background:var(--sw)}
 .sw .cust input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+/* scanner : cadre en coins + ligne de balayage */
+.svid{border-radius:20px;margin:10px 0 8px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.sframe{border:0;border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.42);
+  background:
+  linear-gradient(var(--amber),var(--amber)) top left/26px 3px no-repeat,linear-gradient(var(--amber),var(--amber)) top left/3px 26px no-repeat,
+  linear-gradient(var(--amber),var(--amber)) top right/26px 3px no-repeat,linear-gradient(var(--amber),var(--amber)) top right/3px 26px no-repeat,
+  linear-gradient(var(--amber),var(--amber)) bottom left/26px 3px no-repeat,linear-gradient(var(--amber),var(--amber)) bottom left/3px 26px no-repeat,
+  linear-gradient(var(--amber),var(--amber)) bottom right/26px 3px no-repeat,linear-gradient(var(--amber),var(--amber)) bottom right/3px 26px no-repeat}
+.sframe::after{content:"";position:absolute;left:8%;right:8%;top:10%;height:2px;border-radius:2px;background:var(--amber);opacity:.85;box-shadow:0 0 10px var(--amber);animation:scanline 2.2s ease-in-out infinite alternate}
+@keyframes scanline{to{top:88%}}
+@media (prefers-reduced-motion:reduce){.sframe::after{animation:none;top:50%}}
+#sMsg{text-align:center;margin:6px 0 14px}
+#sRes{border-radius:22px;padding:18px 16px 16px;gap:12px;margin-top:0}
+#sRes #sName{font-size:21px;font-weight:700;padding:4px 0 10px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;height:auto}
+#sRes #sName::placeholder{font-weight:500}
+#sBrief{gap:8px;justify-content:flex-end}
+#sBriefTx{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.bchip{display:inline-flex;align-items:center;gap:6px}
+.bchip small{color:var(--muted);font-size:12px}
+.bdot{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font-weight:800;font-size:12px}
+.sfiche{flex:none;display:inline-flex;align-items:center;gap:2px;border:0;background:none;color:var(--amber);font:inherit;font-size:14px;font-weight:600;padding:6px 0 6px 8px;cursor:pointer}
+.s2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.s2>*{min-width:0;margin:0}
+/* fiche produit */
+.fhead{gap:16px;margin:6px 0 16px}
+.fimg{flex:none;width:92px;height:92px;border-radius:20px;background:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.18);overflow:hidden}
+.fimg img{width:100%;height:100%;object-fit:contain;border-radius:0;background:none;padding:6px}
+.fimg.none{background:var(--surface);border:1px solid var(--line);box-shadow:none}
+.fimg.none::before{content:"";width:30px;height:30px;background:var(--muted);opacity:.5;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l-1.2 11a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z'/%3E%3Cpath d='M9 8V6a3 3 0 0 1 6 0v2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l-1.2 11a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z'/%3E%3Cpath d='M9 8V6a3 3 0 0 1 6 0v2'/%3E%3C/svg%3E") center/contain no-repeat}
+.fhead h2{font-size:23px;line-height:1.15;font-weight:800}
+.fscores,.fsec{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:6px 16px}
+.fscores{margin:0 0 12px}
+.frow2{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+.frow2+.frow2{border-top:1px solid var(--line)}
+.flab{min-width:0}
+.flab span{display:block;font-weight:600;font-size:15px}
+.flab em{display:block;font-style:normal;color:var(--muted);font-size:12px;margin-top:2px}
+.fsl{display:flex;gap:6px;flex:none}
+.fdot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--muted);background:var(--bg);border:1px solid var(--line);transition:transform .25s}
+.fdot.on{background:var(--c);color:#fff;border-color:transparent;transform:scale(1.22);box-shadow:0 3px 10px color-mix(in srgb,var(--c) 50%,transparent)}
+.fsec{margin-top:12px;padding:14px 16px}
+.fsec h3{font-size:13px;margin:0 0 10px;letter-spacing:.2px}
+.fchips span{background:var(--bg);padding:5px 12px}
+.fsec:has(.fchips) .fchips span{border-color:color-mix(in srgb,var(--amber) 45%,var(--line))}
+.ftab td{padding:9px 0}
+.ftab tr:first-child td{border-top:0}
+.ftab td:last-child{color:var(--ink);font-weight:600}
+.flink{margin-top:18px}
 </style>
 </head>
 <body>
@@ -756,9 +804,9 @@ body.store #dockFab{display:none}
     <div id="sMsg"></div>
     <div id="sRes" hidden>
       <input id="sName" placeholder="Nom du produit" autocomplete="off" maxlength="60">
-      <div id="sBrief" hidden><span id="sBriefTx"></span><button class="lnk" id="sFiche" type="button">Voir la fiche</button></div>
-      <select id="sCat" aria-label="Rayon"></select>
-      <input id="sPrice" inputmode="decimal" placeholder="Prix en € (facultatif)" autocomplete="off">
+      <div id="sBrief" hidden><span id="sBriefTx"></span><button class="sfiche" id="sFiche" type="button">Voir la fiche<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+      <div class="s2"><select id="sCat" aria-label="Rayon"></select>
+      <input id="sPrice" inputmode="decimal" placeholder="Prix (facultatif)" autocomplete="off"></div>
       <div class="two"><button class="ghost" id="sSkip" style="margin-top:0">Ignorer</button><button class="main" id="sAdd">Ajouter</button></div>
     </div>
     <div class="scode"><input id="sCode" inputmode="numeric" placeholder="Ou saisir le code-barres" autocomplete="off"><button class="main" id="sGo">OK</button></div>
@@ -851,6 +899,7 @@ function load(){try{S=JSON.parse(localStorage.getItem("courses-v1")||"null")}cat
   if(!S.dishes)S.dishes=[];
   if(!S.cards)S.cards=[];
   if(!S.dishQty)S.dishQty={};if(!S.codes)S.codes={};
+  repairPrices();
   if(fresh){["Omelette","Pancakes"].forEach(function(n){var r=S.recipes.filter(function(x){return x.name===n})[0];if(r)addRecipe(r,1)});try{save()}catch(e){}}}
 function save(){try{localStorage.setItem("courses-v1",JSON.stringify(S))}catch(e){}}
 function $(id){return document.getElementById(id)}
@@ -1286,6 +1335,7 @@ function snap(label){
   var js=JSON.stringify(S);
   setTimeout(function(){toast(label,"Annuler",function(){buzz(14);S=JSON.parse(js);fixS();save();render();renderCards()})},0);
 }
+function repairPrices(){try{S.habits.forEach(function(h){if(h.code&&!(h.price>0)){var c=S.codes[h.code];if(c&&c.price>0)h.price=c.price}})}catch(e){}}
 function fixS(){
   if(!S.habits)S.habits=[];if(!S.list)S.list=[];
   if(!S.recipes)S.recipes=seedRecipes();
@@ -1902,14 +1952,22 @@ function openFiche(code,cc){
   var c=cc||(S.codes&&S.codes[code]),o=c&&c.info;if(!o)return;
   var b=$("ficheBody");b.textContent="";
   var h=el("div","fhead");
-  if(o.img){var im=el("img");im.src=o.img;im.alt="";im.referrerPolicy="no-referrer";im.onerror=function(){im.remove()};h.appendChild(im)}
+  var tile=el("div","fimg");
+  if(o.img){var im=el("img");im.src=o.img;im.alt="";im.referrerPolicy="no-referrer";im.onerror=function(){tile.classList.add("none");im.remove()};tile.appendChild(im)}else tile.classList.add("none");
+  h.appendChild(tile);
   var t=el("div");t.appendChild(el("h2",null,c.name||"Produit"));
   var sub=[o.brand,o.qty].filter(Boolean).join(" · ");if(sub)t.appendChild(el("p",null,sub));
   h.appendChild(t);b.appendChild(h);
-  var sc=el("div","fsc");
-  sc.appendChild(pillHTML("Nutri-Score",o.ns,NS_COL[o.ns]));
-  sc.appendChild(pillHTML("NOVA",o.nova||"",NOVA_COL[o.nova],o.nova?NOVA_TX[o.nova]:""));
-  sc.appendChild(pillHTML("Eco-Score",o.eco,NS_COL[o.eco]));
+  var sc=el("div","fscores");
+  function scale(label,letters,val,cols,txt){
+    var r=el("div","frow2");var l=el("div","flab");l.appendChild(el("span",null,label));if(txt)l.appendChild(el("em",null,txt));r.appendChild(l);
+    var sl=el("div","fsl");
+    letters.forEach(function(x){var k=el("span","fdot"+(String(val).toLowerCase()===String(x).toLowerCase()?" on":""),String(x).toUpperCase());if(k.classList.contains("on"))k.style.setProperty("--c",cols[x]||cols[String(x).toLowerCase()]);sl.appendChild(k)});
+    r.appendChild(sl);sc.appendChild(r);
+  }
+  scale("Nutri-Score",["a","b","c","d","e"],o.ns||"",NS_COL,o.ns?"":"Non disponible");
+  scale("NOVA",[1,2,3,4],o.nova||"",NOVA_COL,o.nova?NOVA_TX[o.nova]:"Non disponible");
+  scale("Eco-Score",["a","b","c","d","e"],o.eco||"",NS_COL,o.eco?"":"Non disponible");
   b.appendChild(sc);
   function sec(title,node){var d=el("div","fsec");d.appendChild(el("h3",null,title));d.appendChild(node);b.appendChild(d)}
   if(o.all&&o.all.length){var ch=el("div","fchips");o.all.forEach(function(a){ch.appendChild(el("span",null,a))});sec("Allergènes",ch)}
@@ -1940,7 +1998,8 @@ function scanShow(code,info,msg){
   SC.info=info.info||null;
   var bf=SC.info,tx=[];
   if(bf){if(bf.ns)tx.push("Nutri-Score "+bf.ns.toUpperCase());if(bf.nova)tx.push("NOVA "+bf.nova);if(bf.eco)tx.push("Eco-Score "+bf.eco.toUpperCase())}
-  $("sBrief").hidden=!bf;$("sBriefTx").textContent=tx.join(" · ")||"Fiche disponible";
+  $("sBrief").hidden=!bf;
+  $("sBriefTx").textContent="";
   $("sRes").hidden=false;sMsg(msg||"");
   if(!info.name)$("sName").focus();
 }
@@ -1989,7 +2048,7 @@ $("sAdd").addEventListener("click",function(){
     else{DRAFT.push({name:n,cat:ex?ex.cat:c});renderDraft();toast("Ajouté à la recette : "+n)}
   }
   else if(ex){save();toast("« "+ex.name+" » est déjà dans vos produits")}
-  else{S.habits.push({id:uid(),name:n,cat:c,count:0});OPEN[c]=true;save();render();toast("Ajouté : "+n+" · "+c)}
+  else{var nh={id:uid(),name:n,cat:c,count:0};if(pr)nh.price=pr;S.habits.push(nh);OPEN[c]=true;save();render();toast("Ajouté : "+n+" · "+c)}
   if(SC.code){var hh2=findHabit(n);if(hh2){hh2.code=SC.code;save()}}
   scanResume();
 });
