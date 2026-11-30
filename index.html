@@ -2098,18 +2098,19 @@ $("sCode").addEventListener("keydown",function(e){if(e.key==="Enter")$("sGo").cl
 var TK={items:[],i:0,added:0,upd:0,worker:null,busy:false};
 var TK_CAT=[
 ["Surgelés",/surgel|glace|sorbet|frites? (?:four|surg)|nuggets|poelee|poêlée/],
-["Boissons",/\b(eau|jus|soda|cola|coca|pepsi|orangina|limonade|sirop|biere|bière|vin|rose|rosé|cidre|whisky|vodka|rhum|champagne|perrier|evian|volvic|badoit|ice ?tea|th[eé] glac|energy)\b/],
+["Boissons",/\b(eau|jus|soda|cola|coca|pepsi|orangina|limonade|sirop|biere|bière|vin|rose|rosé|cidre|whisky|vodka|rhum|champagne|perrier|evian|volvic|badoit|ice ?tea|th[eé] glac|energy|red ?bull|monster|nrj|energ)\b/],
 ["Soins & corps",/shampo|dentifrice|savon|gel douche|d[eé]odorant|deo\b|brosse [aà] dents|cr[eè]me (?:main|visage|corps)|coton|rasoir|mouchoir|tampon|serviette hyg|protege|prot[eè]ge slip/],
 ["Maison",/lessive|liquide vaisselle|vaisselle|[eé]ponge|sac poubelle|papier (?:toilette|wc|alu|cuisson)|pq\b|essuie|javel|d[eé]tergent|nettoy|adoucissant|pastille|lave|ampoule|pile\b|piles\b|film|sopalin/],
 ["Fruits & légumes",/pomme|banane|poire|orange|citron|clementine|cl[eé]mentine|fraise|raisin|kiwi|tomate|carotte|courgette|salade|laitue|oignon|ail\b|pomme de terre|patate|poireau|concombre|poivron|champignon|avocat|aubergine|brocoli|chou|epinard|épinard|radis|haricots? vert|mangue|ananas|melon|past[eè]que|peche|pêche|nectarine|cerise|abricot|persil|basilic|l[eé]gume|fruit/],
 ["Frais",/lait|yaourt|yogourt|fromage|beurre|cr[eè]me|oeuf|œuf|jambon|lardon|poulet|dinde|viande|steak|hach[eé]|saumon|poisson|crevette|saucisse|merguez|bacon|rillette|\bpat[eé]\b|mozzarella|emmental|comt[eé]|camembert|chevre|chèvre|skyr|dessert|flan|tofu|pizza fra|charcut|boeuf|bœuf|porc|veau|agneau|lapin|cabillaud|thon frais/],
-["Épicerie",/p[aâ]te|riz|farine|sucre|huile|vinaigre|sel\b|poivre|caf[eé]|th[eé]\b|biscuit|g[aâ]teau|chocolat|c[eé]r[eé]ale|conserve|sauce|ketchup|mayo|moutarde|confiture|miel|pain|baguette|brioche|chips|bonbon|compote|semoule|lentille|pois chiche|haricot|mais|maïs|soupe|bouillon|epice|épice|noix|amande|cacahu|muesli|biscotte|nutella|tartiner|levure|chapelure|olive|cornichon|thon|sardine|tortilla|wrap/]
+["Épicerie",/p[aâ]te|riz|farine|sucre|huile|vinaigre|sel\b|poivre|caf[eé]|th[eé]\b|biscuit|g[aâ]teau|chocolat|c[eé]r[eé]ale|conserve|sauce|ketchup|mayo|moutarde|confiture|miel|pain|baguette|brioche|chips|bonbon|compote|semoule|lentille|pois chiche|haricot|mais|maïs|soupe|bouillon|epice|épice|noix|amande|cacahu|muesli|biscotte|nutella|tartiner|levure|chapelure|olive|cornichon|thon|sardine|tortilla|wrap|crouton|cro[uû]ton/]
 ];
 function tkCat(n){var t=n.toLowerCase();for(var i=0;i<TK_CAT.length;i++)if(TK_CAT[i][1].test(t))return TK_CAT[i][0];return "Autre"}
-var TK_SKIP=/\b(total|sous[- ]?total|tva|t\.v\.a|cb|carte|esp[eè]ces?|rendu|monnaie|paiement|bancaire|visa|mastercard|siret|siren|tel|t[ée]l|merci|ticket|caisse|caissi[eè]re?|fid[eé]lit[eé]|cagnotte|remise|avoir|r[eé]duction|points?|montant|net [aà] payer|euros?|articles?|date|heure|client|facture|magasin|www|http|bonjour|bient[oô]t|sans contact|transaction|autorisation|terminal|\bhT\b|ttc)\b/i;
+var TK_SKIP=/\b(total|sous[- ]?total|tva|t\.v\.a|cb|carte|esp[eè]ces?|rendu|monnaie|paiement|bancaire|visa|mastercard|siret|siren|tel|t[ée]l|merci|ticket|caisse|caissi[eè]re?|fid[eé]lit[eé]|cagnotte|remise|avoir|r[eé]duction|points?|.ontant|rendre|net [aà] payer|euros?|articles?|date|heure|client|facture|magasin|www|http|bonjour|bient[oô]t|sans contact|transaction|autorisation|terminal|\bhT\b|ttc)\b/i;
 function tkNum(x){return parseFloat(String(x).replace(",","."))}
 function tkClean(n){
   n=n.replace(/[|\\_~=<>{}\[\]^`"]/g," ").replace(/^\s*\d{5,}\s*/,"").replace(/^\s*\d+\s*[x×]\s*/i,"").replace(/\s+\d+[.,]?\d*\s*(?:€|eur)?\s*\/\s*kg\s*$/i,"").replace(/[*.\-:;,]+$/,"").replace(/^[*.\-:;,\s]+/,"").replace(/\s+/g," ").trim();
+  for(var z=0;z<3;z++)n=n.replace(/^(?:[^A-Za-z0-9À-ÿ]+|[A-Za-zÀ-ÿ]{1,2})\s+(?=\S)/,"");
   if((n.match(/[A-Za-zÀ-ÿ]/g)||[]).length<3)return "";
   if((n.match(/\d/g)||[]).length>(n.match(/[A-Za-zÀ-ÿ]/g)||[]).length)return "";
   n=n.toLowerCase();n=n.charAt(0).toUpperCase()+n.slice(1);
@@ -2120,7 +2121,7 @@ function parseTicket(text){
   String(text||"").split(/\r?\n/).forEach(function(raw){
     var L=raw.replace(/\s+/g," ").trim();if(!L)return;
     if(TK_SKIP.test(L)){pend="";return}
-    var m=L.match(/^(.*?)\s*(-?\d{1,3}(?:[.,]|\s[.,]?\s?)\d{2})\s*(?:€|eur)?\s*[A-Za-z*]?\s*$/);
+    var m=L.match(/^(.*?)\s*(-?\d{1,3}(?:[.,]|\s[.,]?\s?)\d{2})\s*(?:(?:€|eur)\s*\S{0,2}|[A-Za-z*])?\s*$/i);
     if(!m){
       var nm=tkClean(L);pend=nm&&!/\d[.,]\d{2}/.test(L)?L:"";return;
     }
@@ -2137,6 +2138,11 @@ function parseTicket(text){
     var key=name.toLowerCase();if(seen[key])return;seen[key]=1;
     out.push({name:name,price:Math.round(price*100)/100,raw:rawL.slice(0,70),cat:tkCat(name)});
   });
+  var sum=0;
+  for(var q2=0;q2<out.length;q2++){
+    if(q2>0&&Math.abs(out[q2].price-sum)<0.015){out=out.slice(0,q2);break}
+    sum+=out[q2].price;
+  }
   return out;
 }
 function tkShow(id){["tkStart","tkBusy","tkMsg","tkRes"].forEach(function(x){$(x).hidden=x!==id})}
