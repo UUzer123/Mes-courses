@@ -435,9 +435,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #splash .d1{animation-delay:.1s}
 #splash .d2{animation-delay:.3s}
 #splash .d3{animation-delay:.7s;animation-duration:.4s}
+#splash .spv{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 44px);text-align:center;font-size:12px;letter-spacing:.14em;color:var(--muted);opacity:0;animation:spvIn .6s ease 1s forwards}
+@keyframes spvIn{from{opacity:0;transform:translateY(4px)}to{opacity:.7;transform:none}}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes splashOut{to{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){#splash{animation-delay:.5s;animation-duration:.2s}#splash .d{animation:none;stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){#splash{animation-delay:.5s;animation-duration:.2s}#splash .d{animation:none;stroke-dashoffset:0}#splash .spv{animation:none;opacity:.7}}
 .leaving{position:absolute;left:16px;right:16px;top:20px}
 @keyframes inR{from{transform:translateX(48px);opacity:0}to{transform:none;opacity:1}}
 @keyframes inL{from{transform:translateX(-48px);opacity:0}to{transform:none;opacity:1}}
@@ -654,7 +656,7 @@ body.store #dockFab{display:none}
     <path class="d d2" pathLength="1" d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/>
     <path class="d d3" pathLength="1" d="M38 57L46 65L60 49"/>
   </svg>
-</div>
+<span class="spv" id="splVer">v59</span></div>
 <main>
   <button class="logo" id="logoBtn" aria-label="Ouvrir le planning"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M34 40V32a14 14 0 0 1 28 0V40"/><path d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/><path d="M38 57L46 65L60 49"/></svg></button>
   <div id="menu" hidden role="menu">
@@ -2126,10 +2128,13 @@ function tkClean(n){
   n=n.toLowerCase();n=n.charAt(0).toUpperCase()+n.slice(1);
   return n.slice(0,50);
 }
+var TK_STOP=/(?:^|[\s|])[A-Za-z]?ontant|(?:^|[\s|])[A-Za-z]{0,2}otal\b|(?:^|\s)[a-z]?al\s+[eé]ligib|[eé]ligib|[aà] payer|sous.?total|nombre d/i;
 function parseTicket(text){
-  var out=[],pend="",seen={};
+  var out=[],pend="",seen={},stop=false;
   String(text||"").split(/\r?\n/).forEach(function(raw){
+    if(stop)return;
     var L=raw.replace(/\s+/g," ").trim();if(!L)return;
+    if(TK_STOP.test(L)){stop=true;return}
     if(TK_SKIP.test(L)){pend="";return}
     var m=L.match(/^(.*?)\s*(-?\d{1,3}(?:[.,]|\s[.,]?\s?)\d{2})\s*(?:(?:€|eur)\s*\S{0,2}|[A-Za-z*])?\s*$/i);
     if(!m){
