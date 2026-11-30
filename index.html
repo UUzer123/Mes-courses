@@ -622,6 +622,22 @@ body.store #dockFab{display:none}
 .ftab tr:first-child td{border-top:0}
 .ftab td:last-child{color:var(--ink);font-weight:600}
 .flink{margin-top:18px}
+
+/* ticket de caisse */
+.tkbtn{width:100%;margin-top:18px}
+#tkGal{width:100%;margin-top:8px;color:var(--amber)}
+.tkbar{height:4px;border-radius:4px;background:var(--line);margin:28px 0 14px;overflow:hidden}
+.tkbar i{display:block;height:100%;width:0;background:var(--amber);border-radius:4px;transition:width .25s}
+#tkBusyTx,#tkMsgTx{text-align:center}
+#tkRes{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px 16px 12px;margin-top:8px}
+#tkRes[hidden]{display:none}
+#tkRes>*{flex:none}
+#tkRes .two{display:flex;gap:8px}#tkRes .two>*{flex:1}
+#tkRes #tkName{font-size:21px;font-weight:700;padding:4px 0 10px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;height:auto}
+.tkcount{font-size:13px;color:var(--muted)}
+.tkraw{font-size:12px;color:var(--muted);opacity:.8;margin-top:-6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tkex{font-size:13px;color:var(--amber)}
+#tkAll{align-self:center}
 </style>
 </head>
 <body>
@@ -810,6 +826,30 @@ body.store #dockFab{display:none}
       <div class="two"><button class="ghost" id="sSkip" style="margin-top:0">Ignorer</button><button class="main" id="sAdd">Ajouter</button></div>
     </div>
     <div class="scode"><input id="sCode" inputmode="numeric" placeholder="Ou saisir le code-barres" autocomplete="off"><button class="main" id="sGo">OK</button></div>
+    <button class="lnk" id="sTicket" type="button">Scanner un ticket de caisse</button>
+  </div>
+</div>
+<div id="tick" class="ov" hidden role="dialog" aria-label="Ticket de caisse">
+  <div class="pin">
+    <div class="phead"><button class="pback" id="tickBack" aria-label="Retour">‹</button><h1>Ticket de caisse</h1></div>
+    <div id="tkStart">
+      <p class="sub">Photographiez votre ticket à plat, bien éclairé et bien cadré. Vous choisirez ensuite chaque article à ajouter, avec son prix.</p>
+      <button class="main tkbtn" id="tkShot" type="button">Photographier le ticket</button>
+      <button class="ghost tkbtn2" id="tkGal" type="button">Choisir une image</button>
+      <input type="file" id="tkCam" accept="image/*" capture="environment" hidden>
+      <input type="file" id="tkPick" accept="image/*" hidden>
+    </div>
+    <div id="tkBusy" hidden><div class="tkbar"><i id="tkBar"></i></div><p id="tkBusyTx" class="sub"></p></div>
+    <div id="tkMsg" hidden><p id="tkMsgTx" class="sub"></p><button class="main" id="tkRetry" type="button" style="width:100%">Réessayer</button></div>
+    <div id="tkRes" hidden>
+      <div class="tkcount" id="tkCount"></div>
+      <input id="tkName" placeholder="Nom du produit" autocomplete="off" maxlength="60" aria-label="Nom du produit">
+      <div class="tkraw" id="tkRaw"></div>
+      <div class="s2"><select id="tkCat" aria-label="Rayon"></select><input id="tkPrice" inputmode="decimal" placeholder="Prix" autocomplete="off" aria-label="Prix"></div>
+      <div class="tkex" id="tkEx" hidden></div>
+      <div class="two"><button class="ghost" id="tkSkip" type="button" style="margin-top:0">Ignorer</button><button class="main" id="tkAdd" type="button">Ajouter</button></div>
+      <button class="lnk" id="tkAll" type="button">Tout ajouter</button>
+    </div>
   </div>
 </div>
 <div id="fiche" class="ov" hidden role="dialog" aria-label="Fiche produit">
@@ -2054,6 +2094,156 @@ $("sAdd").addEventListener("click",function(){
 $("sGo").addEventListener("click",function(){var v=$("sCode").value.replace(/\D/g,"");if(v.length<6){sMsg("Code trop court.");return}SC.busy=false;scanFound(v)});
 $("sCode").addEventListener("keydown",function(e){if(e.key==="Enter")$("sGo").click()});
 
+/* ===== ticket de caisse ===== */
+var TK={items:[],i:0,added:0,upd:0,worker:null,busy:false};
+var TK_CAT=[
+["Surgelés",/surgel|glace|sorbet|frites? (?:four|surg)|nuggets|poelee|poêlée/],
+["Boissons",/\b(eau|jus|soda|cola|coca|pepsi|orangina|limonade|sirop|biere|bière|vin|rose|rosé|cidre|whisky|vodka|rhum|champagne|perrier|evian|volvic|badoit|ice ?tea|th[eé] glac|energy)\b/],
+["Soins & corps",/shampo|dentifrice|savon|gel douche|d[eé]odorant|deo\b|brosse [aà] dents|cr[eè]me (?:main|visage|corps)|coton|rasoir|mouchoir|tampon|serviette hyg|protege|prot[eè]ge slip/],
+["Maison",/lessive|liquide vaisselle|vaisselle|[eé]ponge|sac poubelle|papier (?:toilette|wc|alu|cuisson)|pq\b|essuie|javel|d[eé]tergent|nettoy|adoucissant|pastille|lave|ampoule|pile\b|piles\b|film|sopalin/],
+["Fruits & légumes",/pomme|banane|poire|orange|citron|clementine|cl[eé]mentine|fraise|raisin|kiwi|tomate|carotte|courgette|salade|laitue|oignon|ail\b|pomme de terre|patate|poireau|concombre|poivron|champignon|avocat|aubergine|brocoli|chou|epinard|épinard|radis|haricots? vert|mangue|ananas|melon|past[eè]que|peche|pêche|nectarine|cerise|abricot|persil|basilic|l[eé]gume|fruit/],
+["Frais",/lait|yaourt|yogourt|fromage|beurre|cr[eè]me|oeuf|œuf|jambon|lardon|poulet|dinde|viande|steak|hach[eé]|saumon|poisson|crevette|saucisse|merguez|bacon|rillette|\bpat[eé]\b|mozzarella|emmental|comt[eé]|camembert|chevre|chèvre|skyr|dessert|flan|tofu|pizza fra|charcut|boeuf|bœuf|porc|veau|agneau|lapin|cabillaud|thon frais/],
+["Épicerie",/p[aâ]te|riz|farine|sucre|huile|vinaigre|sel\b|poivre|caf[eé]|th[eé]\b|biscuit|g[aâ]teau|chocolat|c[eé]r[eé]ale|conserve|sauce|ketchup|mayo|moutarde|confiture|miel|pain|baguette|brioche|chips|bonbon|compote|semoule|lentille|pois chiche|haricot|mais|maïs|soupe|bouillon|epice|épice|noix|amande|cacahu|muesli|biscotte|nutella|tartiner|levure|chapelure|olive|cornichon|thon|sardine|tortilla|wrap/]
+];
+function tkCat(n){var t=n.toLowerCase();for(var i=0;i<TK_CAT.length;i++)if(TK_CAT[i][1].test(t))return TK_CAT[i][0];return "Autre"}
+var TK_SKIP=/\b(total|sous[- ]?total|tva|t\.v\.a|cb|carte|esp[eè]ces?|rendu|monnaie|paiement|bancaire|visa|mastercard|siret|siren|tel|t[ée]l|merci|ticket|caisse|caissi[eè]re?|fid[eé]lit[eé]|cagnotte|remise|avoir|r[eé]duction|points?|montant|net [aà] payer|euros?|articles?|date|heure|client|facture|magasin|www|http|bonjour|bient[oô]t|sans contact|transaction|autorisation|terminal|\bhT\b|ttc)\b/i;
+function tkNum(x){return parseFloat(String(x).replace(",","."))}
+function tkClean(n){
+  n=n.replace(/[|\\_~=<>{}\[\]^`"]/g," ").replace(/^\s*\d{5,}\s*/,"").replace(/^\s*\d+\s*[x×]\s*/i,"").replace(/\s+\d+[.,]?\d*\s*(?:€|eur)?\s*\/\s*kg\s*$/i,"").replace(/[*.\-:;,]+$/,"").replace(/^[*.\-:;,\s]+/,"").replace(/\s+/g," ").trim();
+  if((n.match(/[A-Za-zÀ-ÿ]/g)||[]).length<3)return "";
+  if((n.match(/\d/g)||[]).length>(n.match(/[A-Za-zÀ-ÿ]/g)||[]).length)return "";
+  n=n.toLowerCase();n=n.charAt(0).toUpperCase()+n.slice(1);
+  return n.slice(0,50);
+}
+function parseTicket(text){
+  var out=[],pend="",seen={};
+  String(text||"").split(/\r?\n/).forEach(function(raw){
+    var L=raw.replace(/\s+/g," ").trim();if(!L)return;
+    if(TK_SKIP.test(L)){pend="";return}
+    var m=L.match(/^(.*?)\s*(-?\d{1,3}(?:[.,]|\s[.,]?\s?)\d{2})\s*(?:€|eur)?\s*[A-Za-z*]?\s*$/);
+    if(!m){
+      var nm=tkClean(L);pend=nm&&!/\d[.,]\d{2}/.test(L)?L:"";return;
+    }
+    var rest=m[1],pr=tkNum(m[2].replace(/\s/g,""));
+    if(!(pr>=0.05&&pr<=500)){pend="";return}
+    var unit=null,qty=1,q=rest.match(/(?:^|\s)(\d+)\s*[x×*]\s*(\d{1,3}[.,]\d{2})\s*(?:€)?\s*$/);
+    if(q){qty=parseInt(q[1],10)||1;unit=tkNum(q[2]);rest=rest.slice(0,q.index)}
+    rest=rest.replace(/\s*\d+[.,]\d{1,3}\s*kg\s*(?:[x×*]\s*\d+[.,]\d{2}\s*(?:€|eur)?\s*\/?\s*kg)?\s*$/i,"").replace(/\s*[x×*]\s*\d+[.,]\d{2}\s*(?:€|eur)?\s*\/\s*kg\s*$/i,"");
+    var name=tkClean(rest),rawL=L;
+    if(!name&&pend){name=tkClean(pend);rawL=pend+" "+L}
+    pend="";
+    if(!name)return;
+    var price=unit&&qty>1?unit:pr;
+    var key=name.toLowerCase();if(seen[key])return;seen[key]=1;
+    out.push({name:name,price:Math.round(price*100)/100,raw:rawL.slice(0,70),cat:tkCat(name)});
+  });
+  return out;
+}
+function tkShow(id){["tkStart","tkBusy","tkMsg","tkRes"].forEach(function(x){$(x).hidden=x!==id})}
+function openTicket(){
+  if(!$("tkCat").options.length)fillCats($("tkCat"));
+  TK.items=[];TK.busy=false;tkShow("tkStart");openOvl("tick");
+}
+function closeTick(){$("tick").hidden=true;TK.busy=false;try{$("tkCam").value="";$("tkPick").value=""}catch(e){}}
+function tkLoadLib(){
+  return new Promise(function(res,rej){
+    if(window.Tesseract)return res();
+    var sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";sc.crossOrigin="anonymous";
+    sc.onload=function(){window.Tesseract?res():rej(new Error("lib"))};sc.onerror=function(){rej(new Error("net"))};
+    document.head.appendChild(sc);
+  });
+}
+function tkPrep(file){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){
+      var W=im.naturalWidth,H=im.naturalHeight,M=2400,k=Math.min(1,M/Math.max(W,H));
+      var c=document.createElement("canvas");c.width=Math.round(W*k);c.height=Math.round(H*k);
+      var x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+      try{
+        var d=x.getImageData(0,0,c.width,c.height),p=d.data,lo=255,hi=0,i,g;
+        for(i=0;i<p.length;i+=4){g=(p[i]*299+p[i+1]*587+p[i+2]*114)/1000;p[i]=g;if(g<lo)lo=g;if(g>hi)hi=g}
+        var sp=Math.max(40,hi-lo);
+        for(i=0;i<p.length;i+=4){g=(p[i]-lo)*255/sp;g=g<0?0:g>255?255:g;p[i]=p[i+1]=p[i+2]=g}
+        x.putImageData(d,0,0);
+      }catch(e){}
+      res(c);
+    };
+    im.onerror=function(){URL.revokeObjectURL(url);rej(new Error("img"))};
+    im.src=url;
+  });
+}
+function tkProg(p,tx){$("tkBar").style.width=Math.round(p*100)+"%";if(tx)$("tkBusyTx").textContent=tx}
+function tkFail(m){TK.busy=false;$("tkMsgTx").textContent=m;tkShow("tkMsg")}
+function tkRun(file){
+  if(!file||TK.busy)return;TK.busy=true;
+  tkShow("tkBusy");tkProg(0.03,"Préparation de l’image…");
+  var cv;
+  tkPrep(file).then(function(c){cv=c;tkProg(0.08,"Chargement du lecteur…");return tkLoadLib()}).then(function(){
+    if($("tick").hidden)throw new Error("closed");
+    if(TK.worker)return TK.worker;
+    return Tesseract.createWorker("fra",1,{
+      langPath:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/fra/4.0.0_best_int",
+      logger:function(m){
+        if(!m)return;
+        if(m.status==="recognizing text")tkProg(0.2+0.78*(m.progress||0),"Lecture du ticket…");
+        else if(/load|init/.test(m.status||""))tkProg(0.1+0.1*(m.progress||0),"Chargement du lecteur…");
+      }
+    }).then(function(w){TK.worker=w;return w.setParameters({tessedit_pageseg_mode:"6",preserve_interword_spaces:"1"}).then(function(){return w})});
+  }).then(function(w){return w.recognize(cv)}).then(function(r){
+    if($("tick").hidden)return;
+    TK.busy=false;
+    var it=parseTicket(r&&r.data&&r.data.text);
+    if(!it.length){tkFail("Aucun article repéré. Réessayez avec une photo plus nette, à plat et bien éclairée.");return}
+    TK.items=it;TK.i=0;TK.added=0;TK.upd=0;tkCard();
+  }).catch(function(e){
+    if(e&&e.message==="closed"){TK.busy=false;return}
+    tkFail(e&&e.message==="net"?"Le lecteur de ticket n’a pas pu être chargé : vérifiez la connexion (nécessaire la première fois).":e&&e.message==="img"?"Image illisible. Essayez une autre photo.":"La lecture a échoué. Réessayez avec une photo plus nette.");
+  });
+}
+function tkCard(){
+  var n=TK.items.length;
+  if(TK.i>=n){tkDone();return}
+  var it=TK.items[TK.i],ex=findHabit(it.name);
+  tkShow("tkRes");
+  $("tkCount").textContent="Article "+(TK.i+1)+" sur "+n;
+  $("tkName").value=it.name;$("tkCat").value=ex?ex.cat:it.cat;
+  $("tkPrice").value=String(it.price).replace(".",",");
+  $("tkRaw").textContent="Sur le ticket : "+it.raw;
+  $("tkEx").hidden=!ex;
+  if(ex){$("tkEx").textContent="Déjà dans vos produits · le prix sera mis à jour"}
+  $("tkAdd").textContent=ex?"Mettre à jour":"Ajouter";
+  $("tick").scrollTop=0;
+}
+function tkSave(name,cat,pr){
+  name=name.trim();if(!name)return 0;
+  var ex=findHabit(name);
+  if(ex){if(pr)ex.price=pr;TK.upd++;return 1}
+  var nh={id:uid(),name:name,cat:cat,count:0};if(pr)nh.price=pr;S.habits.push(nh);OPEN[cat]=true;TK.added++;return 1;
+}
+function tkNext(){TK.i++;tkCard()}
+function tkDone(){
+  save();render();closeTick();
+  var a=TK.added,u=TK.upd;
+  toast(a||u?(a?a+" produit"+(a>1?"s":"")+" ajouté"+(a>1?"s":""):"")+(a&&u?" · ":"")+(u?u+" prix mis à jour":""):"Aucun produit ajouté");
+}
+$("sTicket").addEventListener("click",function(){closeScan();openTicket()});
+$("tickBack").addEventListener("click",closeTick);
+$("tkRetry").addEventListener("click",function(){tkShow("tkStart")});
+["tkCam","tkPick"].forEach(function(id){$(id).addEventListener("change",function(){var f=this.files&&this.files[0];this.value="";if(f)tkRun(f)})});
+$("tkShot").addEventListener("click",function(){$("tkCam").click()});
+$("tkGal").addEventListener("click",function(){$("tkPick").click()});
+$("tkSkip").addEventListener("click",tkNext);
+$("tkAdd").addEventListener("click",function(){
+  var n=$("tkName").value.trim();if(!n){$("tkName").focus();return}
+  tkSave(n,$("tkCat").value,parsePrice($("tkPrice").value));tkNext();
+});
+$("tkAll").addEventListener("click",function(){
+  var n=$("tkName").value.trim();if(n)tkSave(n,$("tkCat").value,parsePrice($("tkPrice").value));
+  for(var i=TK.i+1;i<TK.items.length;i++){var it=TK.items[i];tkSave(it.name,findHabit(it.name)?findHabit(it.name).cat:it.cat,it.price)}
+  TK.i=TK.items.length;tkDone();
+});
+
 var DAYS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"],SEL=null,PG=null,PP=null,PNOCLICK=false,clr=null;
 function recById(id){return S.recipes.filter(function(x){return x.id===id})[0]}
 function openPlan(){SEL=null;renderPlan();$("plan").hidden=false;$("plan").scrollTop=0;$("planBack").focus()}
@@ -2221,7 +2411,7 @@ document.addEventListener("touchend",function(e){
 fillCats($("sCat"));fillCats($("rCat"));fillCats($("newCat"));$("newCat").value="Autre";$("rCat").value="Autre";
 /* bouton retour du téléphone : revient en arrière au lieu de quitter */
 function topLayer(){
-  var L=[["dsheet",closeDel],["thsheet",closeThemeSheet],["csheet",closeCat],["qsheet",closeQty],["qpop",closeQP],["asheet",closeDock],["cardview",function(){$("cardview").hidden=true}],["fiche",function(){$("fiche").hidden=true}],["scan",closeScan],["rpage",closeForm],["plan",closePlan],["prices",function(){$("prices").hidden=true}],["cards",function(){$("cards").hidden=true}],["backup",function(){$("backup").hidden=true}],["tuto",function(){$("tuto").hidden=true}],["menu",function(){$("menu").hidden=true}]];
+  var L=[["dsheet",closeDel],["thsheet",closeThemeSheet],["csheet",closeCat],["qsheet",closeQty],["qpop",closeQP],["asheet",closeDock],["cardview",function(){$("cardview").hidden=true}],["fiche",function(){$("fiche").hidden=true}],["tick",closeTick],["scan",closeScan],["rpage",closeForm],["plan",closePlan],["prices",function(){$("prices").hidden=true}],["cards",function(){$("cards").hidden=true}],["backup",function(){$("backup").hidden=true}],["tuto",function(){$("tuto").hidden=true}],["menu",function(){$("menu").hidden=true}]];
   for(var i=0;i<L.length;i++){var e=$(L[i][0]);if(e&&!e.hidden)return L[i][1]}
   return null;
 }
