@@ -647,6 +647,23 @@ body.store #dockFab{display:none}
 .tkraw{font-size:12px;color:var(--muted);opacity:.8;margin-top:-6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tkex{font-size:13px;color:var(--amber)}
 #tkAll{align-self:center}
+/* menu prix */
+.psumrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 4px}
+#psum{font-size:13px;color:var(--muted)}
+.pfilt{border:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:13px;padding:6px 14px;border-radius:999px;cursor:pointer}
+.pfilt.on{border-color:var(--amber);color:var(--amber)}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:0 6px 0 16px;overflow:hidden}
+#plist .pcard .li{min-height:54px;border-bottom:1px solid var(--line);gap:8px;}
+#plist .pcard .li:last-child{border-bottom:0}
+#plist .pri{cursor:pointer}
+#plist .pri .name{flex:1;align-self:stretch;display:flex;align-items:center;font-size:16px;color:var(--muted);transition:color .2s}
+#plist .pri.has .name{color:var(--ink)}
+#plist .pw{display:flex;align-items:center;gap:2px;flex:none;cursor:text}
+#plist .pw .pr{width:76px;height:40px;border:0;background:none;padding:0 2px;border-radius:8px;text-align:right;font-size:16px;font-variant-numeric:tabular-nums;color:var(--ink)}
+#plist .pw .pr::placeholder{color:var(--muted);opacity:.6}
+#plist .pw .pr:focus{outline:0;background:var(--bg)}
+#plist .pw .eur{width:auto;padding-right:10px;color:var(--muted);font-size:16px;line-height:40px}
+#plist .grp .n{margin-left:auto;font-size:12px}
 </style>
 </head>
 <body>
@@ -656,7 +673,7 @@ body.store #dockFab{display:none}
     <path class="d d2" pathLength="1" d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/>
     <path class="d d3" pathLength="1" d="M38 57L46 65L60 49"/>
   </svg>
-<span class="spv" id="splVer">v0.60</span></div>
+<span class="spv" id="splVer">v0.61</span></div>
 <main>
   <button class="logo" id="logoBtn" aria-label="Ouvrir le planning"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M34 40V32a14 14 0 0 1 28 0V40"/><path d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/><path d="M38 57L46 65L60 49"/></svg></button>
   <div id="menu" hidden role="menu">
@@ -720,7 +737,9 @@ body.store #dockFab{display:none}
 <div id="prices" class="ov" hidden role="dialog" aria-label="Prix">
   <div class="pin">
     <div class="phead"><button class="pback" data-close="prices" aria-label="Retour">‹</button><h1>Prix</h1></div>
-    <p class="sub">Renseignez le prix de chaque article. Seul le total de la liste est affiché.</p>
+    <p class="sub">Saisissez un prix, ou touchez un article pour ouvrir sa fiche.</p>
+    <div class="psumrow"><span id="psum"></span><button class="pfilt" id="pfilt" type="button" aria-pressed="false">Sans prix</button></div>
+    
     <div id="plist"></div>
   </div>
 </div>
@@ -1198,26 +1217,49 @@ function syncDishes(){
   document.querySelectorAll("#dishes .li").forEach(function(row){var r=recById(row.dataset.dish);if(r)row.classList.toggle("done",dishDone(r))});
 }
 function openOvl(id){var o=$(id);o.hidden=false;o.scrollTop=0}
-function renderPrices(){
-  var box=$("plist");box.textContent="";
-  ORD().forEach(function(c){
-    var hs=S.habits.filter(function(h){return h.cat===c}).sort(function(a,b){return a.name.localeCompare(b.name)});
-    if(!hs.length)return;
-    var g=el("div","grp");g.insertAdjacentHTML("afterbegin",ICONS[c]||ICONS["Autre"]);g.appendChild(el("span",null,c));box.appendChild(g);
-    hs.forEach(function(h){
-      var r=el("div","li");r.appendChild(el("span","name",h.name));
-      var inp=el("input","pr");inp.type="text";inp.inputMode="decimal";inp.placeholder="0,00";inp.dataset.hid=h.id;inp.setAttribute("aria-label","Prix de "+h.name);
-      if(h.price>0)inp.value=String(h.price).replace(".",",");
-      r.appendChild(inp);r.appendChild(el("span","eur","€"));box.appendChild(r);
-    });
-  });
+var PFILT=false;
+function fmtP(v){return v>0?v.toFixed(2).replace(".",","):""}
+function updPSum(){
+  var n=S.habits.length,m=S.habits.filter(function(h){return !(h.price>0)}).length;
+  $("psum").textContent=n+" produit"+(n>1?"s":"")+(m?" · "+m+" sans prix":" · tous avec un prix");
+  $("pfilt").classList.toggle("on",PFILT);$("pfilt").setAttribute("aria-pressed",PFILT?"true":"false");
 }
+function renderPrices(){
+  var box=$("plist");box.textContent="";updPSum();
+  var any=false;
+  ORD().forEach(function(c){
+    var hs=S.habits.filter(function(h){return h.cat===c&&(!PFILT||!(h.price>0))}).sort(function(a,b){return a.name.localeCompare(b.name)});
+    if(!hs.length)return;any=true;
+    var g=el("div","grp");g.insertAdjacentHTML("afterbegin",ICONS[c]||ICONS["Autre"]);g.appendChild(el("span",null,c));g.appendChild(el("span","n",String(hs.length)));box.appendChild(g);
+    var card=el("div","pcard");
+    hs.forEach(function(h){
+      var r=el("div","li pri"+(h.price>0?" has":""));r.dataset.name=h.name;
+      r.appendChild(el("span","name",h.name));
+      var w=el("label","pw");
+      var inp=el("input","pr");inp.type="text";inp.inputMode="decimal";inp.placeholder="–";inp.dataset.hid=h.id;inp.setAttribute("aria-label","Prix de "+h.name);
+      if(h.price>0)inp.value=fmtP(h.price);
+      w.appendChild(inp);w.appendChild(el("span","eur","€"));r.appendChild(w);card.appendChild(r);
+    });
+    box.appendChild(card);
+  });
+  if(!any)box.appendChild(el("p","dempty",PFILT?"Tous vos produits ont un prix.":"Aucun produit pour l’instant."));
+}
+$("pfilt").addEventListener("click",function(){PFILT=!PFILT;renderPrices()});
+$("plist").addEventListener("click",function(e){
+  if(e.target.closest(".pw"))return;
+  var r=e.target.closest&&e.target.closest(".pri");if(!r)return;
+  openCat(r.dataset.name);CHOLD=false;
+});
+$("plist").addEventListener("focusout",function(e){
+  var t=e.target;if(!t.dataset||!t.dataset.hid)return;
+  var h=S.habits.filter(function(x){return x.id===t.dataset.hid})[0];if(h)t.value=fmtP(h.price||0);
+});
 $("plist").addEventListener("input",function(e){
   var t=e.target;if(!t.dataset||!t.dataset.hid)return;
   var h=S.habits.filter(function(x){return x.id===t.dataset.hid})[0];if(!h)return;
   var v=parseFloat(t.value.replace(",","."));
   if(isNaN(v)||v<=0)delete h.price;else h.price=Math.round(v*100)/100;
-  save();
+  save();var row=t.closest(".li");if(row)row.classList.toggle("has",h.price>0);updPSum();
 });
 function fmtEur(n){try{return n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"})}catch(e){return n.toFixed(2)+" €"}}
 function showPrice(){
@@ -1643,6 +1685,7 @@ function closeCat(){
   $("csheet").hidden=true;CNAME=null;CSEL=null;
   var moved=n&&sel?setCat(n,sel):false;
   if((ch||rn)&&!moved){save();render()}
+  if(!$("prices").hidden)renderPrices();
 }
 $("csFiche").addEventListener("click",function(){
   if(Date.now()-COPEN<400)return;
