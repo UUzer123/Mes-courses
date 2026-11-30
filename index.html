@@ -624,8 +624,15 @@ body.store #dockFab{display:none}
 .flink{margin-top:18px}
 
 /* ticket de caisse */
-.tkbtn{width:100%;margin-top:18px}
-#tkGal{width:100%;margin-top:8px;color:var(--amber)}
+.tkopts{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.tkopt{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border:1px solid var(--line);background:var(--surface);border-radius:20px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .12s,background .15s}
+.tkopt:active{transform:scale(.985)}
+.tkic{flex:none;width:28px;display:grid;place-items:center;color:var(--amber)}
+.tkt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tkt b{font-size:16px;font-weight:600}
+.tkt small{font-size:13px;color:var(--muted)}
+.tkch{color:var(--muted);font-size:22px;line-height:1}
+.tkhint{margin:14px 0 0;text-align:center;font-size:13px;color:var(--muted)}
 .tkbar{height:4px;border-radius:4px;background:var(--line);margin:28px 0 14px;overflow:hidden}
 .tkbar i{display:block;height:100%;width:0;background:var(--amber);border-radius:4px;transition:width .25s}
 #tkBusyTx,#tkMsgTx{text-align:center}
@@ -833,9 +840,12 @@ body.store #dockFab{display:none}
   <div class="pin">
     <div class="phead"><button class="pback" id="tickBack" aria-label="Retour">‹</button><h1>Ticket de caisse</h1></div>
     <div id="tkStart">
-      <p class="sub">Photographiez votre ticket à plat, bien éclairé et bien cadré. Vous choisirez ensuite chaque article à ajouter, avec son prix.</p>
-      <button class="main tkbtn" id="tkShot" type="button">Photographier le ticket</button>
-      <button class="ghost tkbtn2" id="tkGal" type="button">Choisir une image</button>
+      <p class="sub">Choisissez ensuite, article par article, ce que vous ajoutez, avec le prix du ticket.</p>
+      <div class="tkopts">
+        <button class="tkopt" id="tkShot" type="button"><span class="tkic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.2-2h5.6L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.4"/></svg></span><span class="tkt"><b>Photographier</b><small>Ouvre l’appareil photo</small></span><span class="tkch" aria-hidden="true">›</span></button>
+        <button class="tkopt" id="tkGal" type="button"><span class="tkic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4.5" width="16" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M20 15.5l-4.5-4.5L7 19.5"/></svg></span><span class="tkt"><b>Choisir une image</b><small>Depuis votre galerie</small></span><span class="tkch" aria-hidden="true">›</span></button>
+      </div>
+      <p class="tkhint">Ticket à plat, bien éclairé, texte net.</p>
       <input type="file" id="tkCam" accept="image/*" capture="environment" hidden>
       <input type="file" id="tkPick" accept="image/*" hidden>
     </div>
