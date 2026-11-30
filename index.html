@@ -663,6 +663,7 @@ body.store #dockFab{display:none}
 #tkRes .two{display:flex;gap:8px}#tkRes .two>*{flex:1}
 #tkRes #tkName{font-size:21px;font-weight:700;padding:4px 0 10px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;height:auto}
 .tkcount{font-size:13px;color:var(--muted)}
+.tkraw.low{color:var(--amber);opacity:1}
 .tkraw{font-size:12px;color:var(--muted);opacity:.8;margin-top:-6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tkex{font-size:13px;color:var(--amber)}
 #tkAll{align-self:center}
@@ -693,7 +694,7 @@ body.store #dockFab{display:none}
     <path class="d d2" pathLength="1" d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/>
     <path class="d d3" pathLength="1" d="M38 57L46 65L60 49"/>
   </svg>
-<span class="spv" id="splVer">v0.63</span></div>
+<span class="spv" id="splVer">v0.64</span></div>
 <main>
   <button class="logo" id="logoBtn" aria-label="Ouvrir le planning"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M34 40V32a14 14 0 0 1 28 0V40"/><path d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/><path d="M38 57L46 65L60 49"/></svg></button>
   <div id="menu" hidden role="menu">
@@ -2192,18 +2193,74 @@ var TK_CAT=[
 ["Épicerie",/p[aâ]te|riz|farine|sucre|huile|vinaigre|sel\b|poivre|caf[eé]|th[eé]\b|biscuit|g[aâ]teau|chocolat|c[eé]r[eé]ale|conserve|sauce|ketchup|mayo|moutarde|confiture|miel|pain|baguette|brioche|chips|bonbon|compote|semoule|lentille|pois chiche|haricot|mais|maïs|soupe|bouillon|epice|épice|noix|amande|cacahu|muesli|biscotte|nutella|tartiner|levure|chapelure|olive|cornichon|thon|sardine|tortilla|wrap|crouton|cro[uû]ton/]
 ];
 function tkCat(n){var t=n.toLowerCase();for(var i=0;i<TK_CAT.length;i++)if(TK_CAT[i][1].test(t))return TK_CAT[i][0];return "Autre"}
-var TK_SKIP=/\b(total|sous[- ]?total|tva|t\.v\.a|cb|carte|esp[eè]ces?|rendu|monnaie|paiement|bancaire|visa|mastercard|siret|siren|tel|t[ée]l|merci|ticket|caisse|caissi[eè]re?|fid[eé]lit[eé]|cagnotte|remise|avoir|r[eé]duction|points?|.ontant|rendre|net [aà] payer|euros?|articles?|date|heure|client|facture|magasin|www|http|bonjour|bient[oô]t|sans contact|transaction|autorisation|terminal|\bhT\b|ttc)\b/i;
+var TK_SKIP=/\b(total|sous[- ]?total|tva|t\.v\.a|cb|carte|esp[eè]ces?|rendu|monnaie|paiement|bancaire|visa|mastercard|siret|siren|tel|t[ée]l|merci|ticket|caisse|caissi[eè]re?|fid[eé]lit[eé]|cagnotte|remise|avoir|r[eé]duction|points?|.ontant|\bemv\b|rendre|net [aà] payer|payer|euros?|articles?|date|heure|client|facture|magasin|www|http|bonjour|bient[oô]t|sans contact|transaction|autorisation|terminal|\bhT\b|ttc)\b/i;
+function tkPriceVal(t){var ng=/^\s*-/.test(t),d=String(t).replace(/[^\d]/g,"");if(d.length<3)return NaN;var v=parseInt(d,10)/100;return ng?-v:v}
 function tkNum(x){return parseFloat(String(x).replace(",","."))}
 function tkClean(n){
-  n=n.replace(/[|\\_~=<>{}\[\]^`"]/g," ").replace(/^\s*\d{5,}\s*/,"").replace(/^\s*\d+\s*[x×]\s*/i,"").replace(/\s+\d+[.,]?\d*\s*(?:€|eur)?\s*\/\s*kg\s*$/i,"").replace(/[*.\-:;,]+$/,"").replace(/^[*.\-:;,\s]+/,"").replace(/\s+/g," ").trim();
+  n=n.replace(/[|\\_~=<>{}#\[\]^`"]/g," ").replace(/^\s*\d{5,}\s*/,"").replace(/^\s*\d+\s*[x×]\s*/i,"").replace(/\s+\d+[.,]?\d*\s*(?:€|eur)?\s*\/\s*kg\s*$/i,"").replace(/[*.\-:;,]+$/,"").replace(/^[*.\-:;,\s]+/,"").replace(/\s+/g," ").trim();
   for(var z=0;z<3;z++)n=n.replace(/^(?:[^A-Za-z0-9À-ÿ]+|[A-Za-zÀ-ÿ]{1,2})\s+(?=\S)/,"");
   if((n.match(/[A-Za-zÀ-ÿ]/g)||[]).length<3)return "";
-  if((n.match(/\d/g)||[]).length>(n.match(/[A-Za-zÀ-ÿ]/g)||[]).length)return "";
+  if((n.match(/\d/g)||[]).length>2*(n.match(/[A-Za-zÀ-ÿ]/g)||[]).length)return "";
   n=n.toLowerCase();n=n.charAt(0).toUpperCase()+n.slice(1);
   return n.slice(0,50);
 }
-var TK_STOP=/(?:^|[\s|])[A-Za-z]?ontant|(?:^|[\s|])[A-Za-z]{0,2}otal\b|(?:^|\s)[a-z]?al\s+[eé]ligib|[eé]ligib|[aà] payer|sous.?total|nombre d/i;
-function parseTicket(text){
+/* correction des mots lus */
+var TK_VOC="lait demi écrémé entier yaourt yaourts fromage fromages râpé beurre crème crèmes oeufs œufs jambon lardons poulet dinde viande steak haché saumon poisson crevettes saucisse saucisses merguez bacon pâtes pâte riz farine sucre huile vinaigre sel poivre café thé biscuits biscuit gâteaux gâteau chocolat céréales conserve sauce ketchup mayonnaise moutarde confiture miel pain baguette brioche chips bonbons compote semoule lentilles haricots maïs soupe bouillon épices noix amandes cacahuètes muesli biscottes nutella levure chapelure olives cornichons thon sardines tortillas wraps croûtons pomme pommes banane bananes poire poires orange oranges citron citrons clémentines fraises raisin raisins kiwi tomates tomate carottes courgettes salade oignons ail poireaux concombre poivrons champignons avocat aubergine brocoli chou épinards radis mangue ananas melon pastèque pêche nectarine cerises abricots persil basilic légumes légume fruits fruit eau minérale jus soda cola limonade sirop bière vin rosé cidre champagne glace glaces sorbet surgelés surgelé pizza frites nuggets papier toilette essuie sopalin lessive vaisselle liquide éponge éponges sacs poubelle shampooing dentifrice savon gel douche déodorant coton rasoir mouchoirs croquettes litière nature bio sans lactose frais fraîche stérilisé édition zéro énergie boisson boissons maison petit grand gros moyen blanc blanche rouge noir noire vert verte jaune vanille coco pépites barres barre tablette tablettes paquet boîte pot bouteille redbull red bull coca pepsi perrier evian volvic badoit orangina fromage emmental mozzarella camembert comté chèvre skyr dessert flan tofu boeuf bœuf porc veau agneau cabillaud charcuterie rillettes pâté boulettes jambonneau dés lardon allumettes tranches tranche cuisse filet escalope blanc blancs nuggets gratin lasagnes ravioli spaghetti tagliatelles coquillettes penne fusilli macaroni nouilles quinoa boulgour pois chiches maïs petits pois épinard poivron courgette aubergine potiron butternut patate douce pomme de terre échalote échalotes ciboulette thym romarin sucrée salée doux douce fort forte épais fin fine extra fondant crémeux onctueux nature allégé allégée light zero ice thé vert menthe citronnée glacé";
+var TKFX=null;
+function tkN(w){return String(w).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function tkLev(a,b,mx){
+  if(Math.abs(a.length-b.length)>mx)return mx+1;
+  var p=[],i,j,c,m;for(j=0;j<=b.length;j++)p[j]=j;
+  for(i=1;i<=a.length;i++){var cur=[i];m=i;for(j=1;j<=b.length;j++){c=Math.min(p[j]+1,cur[j-1]+1,p[j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));cur[j]=c;if(c<m)m=c}if(m>mx)return mx+1;p=cur}
+  return p[b.length];
+}
+function tkFxLoad(){try{var o=JSON.parse(localStorage.getItem("courses-ocrfix")||"null");if(o&&o.w&&o.n)return o}catch(e){}return {w:{},n:{}}}
+function tkFxSave(){try{localStorage.setItem("courses-ocrfix",JSON.stringify(TKFX))}catch(e){}}
+function tkVocab(){
+  var m={},pri={};
+  TK_VOC.split(" ").forEach(function(w){if(w.length>=4){var k=tkN(w);if(!m[k])m[k]=w}});
+  S.habits.forEach(function(h){String(h.name).split(/[\s\-\/']+/).forEach(function(w){if(w.length>=4&&/^[A-Za-zÀ-ÿ]+$/.test(w)){var k=tkN(w);m[k]=w.toLowerCase();pri[k]=1}})});
+  return {m:m,pri:pri,keys:Object.keys(m)};
+}
+function tkFixName(name){
+  if(!TKFX)TKFX=tkFxLoad();
+  var full=TKFX.n[tkN(name)];if(full)return full;
+  var V=tkVocab();
+  var out=name.split(" ").map(function(tok){
+    var core=tok.match(/^([^A-Za-z0-9À-ÿ]*)(.*?)([^A-Za-z0-9À-ÿ]*)$/),pre=core[1],mid=core[2],suf=core[3];
+    if(!mid)return tok;
+    var L=(mid.match(/[A-Za-zÀ-ÿ]/g)||[]).length,D=(mid.match(/\d/g)||[]).length;
+    if(L>=3&&D>=1&&D<=2&&!/^\d+[a-z]{1,2}$/i.test(mid)){mid=mid.replace(/0/g,"o").replace(/1/g,"i").replace(/5/g,"s").replace(/8/g,"b")}
+    if(!/^[A-Za-zÀ-ÿ]+$/.test(mid))return pre+mid+suf;
+    var k=tkN(mid),lw=TKFX.w[k];if(lw)return pre+lw+suf;
+    if(mid.length<4)return pre+mid+suf;
+    if(V.m[k])return pre+V.m[k]+suf;
+    var mx=mid.length<=5?1:2,best=null,bd=mx+1,tie=false;
+    for(var i=0;i<V.keys.length;i++){
+      var vk=V.keys[i];if(Math.abs(vk.length-k.length)>mx)continue;
+      var d=tkLev(k,vk,mx);if(d===0)continue;
+      if(d<bd){bd=d;best=vk;tie=false}else if(d===bd&&best&&V.m[vk]!==V.m[best]){if(V.pri[vk]&&!V.pri[best]){best=vk;tie=false}else if(!(V.pri[best]&&!V.pri[vk]))tie=true}
+    }
+    if(best&&!tie&&bd<=mx&&(bd===1||k.charAt(0)===best.charAt(0)))return pre+V.m[best]+suf;
+    return pre+mid+suf;
+  }).join(" ");
+  return out.charAt(0).toUpperCase()+out.slice(1);
+}
+function tkLearn(it,final){
+  if(!it||!it.orig||!final)return;
+  if(!TKFX)TKFX=tkFxLoad();
+  var a=tkN(it.orig),b=tkN(final);if(a===b)return;
+  TKFX.n[a]=final;
+  var ta=it.orig.split(" "),tb=final.split(" ");
+  if(ta.length===tb.length)ta.forEach(function(t,i){
+    var x=t.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,""),y=tb[i].replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,"");
+    if(x.length>=3&&y.length>=3&&/^[A-Za-zÀ-ÿ]+$/.test(x)&&/^[A-Za-zÀ-ÿ]+$/.test(y)&&tkN(x)!==tkN(y))TKFX.w[tkN(x)]=y.toLowerCase();
+  });
+  [TKFX.n,TKFX.w].forEach(function(o){var ks=Object.keys(o);if(ks.length>600)ks.slice(0,ks.length-600).forEach(function(k){delete o[k]})});
+  tkFxSave();
+}
+var TK_STOP=/[eé]l[a-z]?gib|ligib|\b[t1l]rd\b|vendus|artic.{0,2}les|n[o0]?[nm]bre d|r[eé]capitulatif|code tva|[aà] rendre/i;
+function parseTicket(text,conf){
   var out=[],pend="",seen={},stop=false;
   String(text||"").split(/\r?\n/).forEach(function(raw){
     if(stop)return;
@@ -2214,18 +2271,26 @@ function parseTicket(text){
     if(!m){
       var nm=tkClean(L);pend=nm&&!/\d[.,]\d{2}/.test(L)?L:"";return;
     }
-    var rest=m[1],pr=tkNum(m[2].replace(/\s/g,""));
+    var rest=m[1],pr=tkPriceVal(m[2]);
+    if(pr<0){
+      var nn=tkClean(rest),ab=-pr;
+      for(var z=out.length-1;z>=0;z--){
+        if(Math.abs(out[z].price-ab)<0.1||(nn&&tkN(out[z].orig)===tkN(nn))){delete seen[out[z].name.toLowerCase()];out.splice(z,1);break}
+      }
+      pend="";return;
+    }
     if(!(pr>=0.05&&pr<=500)){pend="";return}
-    var unit=null,qty=1,q=rest.match(/(?:^|\s)(\d+)\s*[x×*]\s*(\d{1,3}[.,]\d{2})\s*(?:€)?\s*$/);
+    var unit=null,qty=1,q=rest.match(/(?:^|\s)(\d+)\s*[x×*yvk]\s*(\d{1,3}[.,]\d{2})\s*(?:€|eur)?\s*$/i);
     if(q){qty=parseInt(q[1],10)||1;unit=tkNum(q[2]);rest=rest.slice(0,q.index)}
     rest=rest.replace(/\s*\d+[.,]\d{1,3}\s*kg\s*(?:[x×*]\s*\d+[.,]\d{2}\s*(?:€|eur)?\s*\/?\s*kg)?\s*$/i,"").replace(/\s*[x×*]\s*\d+[.,]\d{2}\s*(?:€|eur)?\s*\/\s*kg\s*$/i,"");
-    var name=tkClean(rest),rawL=L;
-    if(!name&&pend){name=tkClean(pend);rawL=pend+" "+L}
+    var name=tkClean(rest),rawL=L,cf=conf?conf[L]:null;
+    if(!name&&pend){name=tkClean(pend);rawL=pend+" "+L;if(conf&&conf[pend]!=null&&cf!=null)cf=Math.min(cf,conf[pend])}
     pend="";
     if(!name)return;
+    var orig=name;name=tkFixName(name);
     var price=unit&&qty>1?unit:pr;
     var key=name.toLowerCase();if(seen[key])return;seen[key]=1;
-    out.push({name:name,price:Math.round(price*100)/100,raw:rawL.slice(0,70),cat:tkCat(name)});
+    out.push({name:name,orig:orig,conf:cf,price:Math.round(price*100)/100,raw:rawL.slice(0,70),cat:tkCat(name)});
   });
   var sum=0;
   for(var q2=0;q2<out.length;q2++){
@@ -2294,24 +2359,35 @@ function tkPrep(file){
   return new Promise(function(res,rej){
     var url=URL.createObjectURL(file),im=new Image();
     im.onload=function(){
-      var W=im.naturalWidth,H=im.naturalHeight,k=Math.min(1,2400/Math.max(W,H));
+      var W=im.naturalWidth,H=im.naturalHeight,k=Math.min(3,2400/Math.max(W,H));
       var c=document.createElement("canvas");c.width=Math.round(W*k);c.height=Math.round(H*k);
-      c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);res(tkEnh(c));
+      var cx=c.getContext("2d");cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality="high";cx.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);res(tkEnh(c));
     };
     im.onerror=function(){URL.revokeObjectURL(url);rej(new Error("img"))};
     im.src=url;
   });
 }
-function tkFromVideo(){
+function tkCropVideo(){
   var v=$("tkVid"),vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return null;
   var b=$("tkBox").getBoundingClientRect(),f=$("tkFr").getBoundingClientRect();
   var sc=Math.max(b.width/vw,b.height/vh),ox=(vw*sc-b.width)/2,oy=(vh*sc-b.height)/2;
   var sx=Math.max(0,(f.left-b.left+ox)/sc),sy=Math.max(0,(f.top-b.top+oy)/sc);
   var sw=Math.min(vw-sx,f.width/sc),sh=Math.min(vh-sy,f.height/sc);
-  var k=Math.min(1,2400/Math.max(sw,sh)),c=document.createElement("canvas");
+  var k=Math.min(3,2400/Math.max(sw,sh)),c=document.createElement("canvas");
   c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));
-  c.getContext("2d").drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);
-  return tkEnh(c);
+  var cx=c.getContext("2d");cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality="high";cx.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);
+  return c;
+}
+function tkSharp(c){
+  try{
+    var w=420,h=Math.max(8,Math.round(c.height*w/c.width)),t=document.createElement("canvas");t.width=w;t.height=h;
+    var x=t.getContext("2d",{willReadFrequently:true});x.drawImage(c,0,0,w,h);
+    var p=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h),i,j;
+    for(i=0;i<w*h;i++)g[i]=(p[i*4]*299+p[i*4+1]*587+p[i*4+2]*114)/1000;
+    var s=0,s2=0,n=0,v;
+    for(j=1;j<h-1;j++)for(i=1;i<w-1;i++){v=4*g[j*w+i]-g[j*w+i-1]-g[j*w+i+1]-g[(j-1)*w+i]-g[(j+1)*w+i];s+=v;s2+=v*v;n++}
+    return s2/n-(s/n)*(s/n);
+  }catch(e){return 0}
 }
 function tkProg(p,tx){$("tkBar").style.width=Math.round(p*100)+"%";if(tx)$("tkBusyTx").textContent=tx}
 function tkFail(m){TK.busy=false;tkStopCam();TK.log=null;$("tkMsgTx").textContent=m;tkShow("tkMsg")}
@@ -2329,7 +2405,8 @@ function tkOcr(getCanvas){
   }).then(function(w){return w.recognize(cv)}).then(function(r){
     if($("tick").hidden)return;
     TK.busy=false;TK.log=null;
-    var it=parseTicket(r&&r.data&&r.data.text);
+    var cm={};try{(r.data.lines||[]).forEach(function(l){cm[String(l.text).replace(/\s+/g," ").trim()]=l.confidence})}catch(e){}
+    var it=parseTicket(r&&r.data&&r.data.text,cm);
     if(!it.length){tkFail("Aucun article repéré. Réessayez avec une photo plus nette, à plat et bien éclairée.");return}
     tkStopCam();tkBusyOn(false);
     TK.items=it;TK.i=0;TK.added=0;TK.upd=0;tkCard();
@@ -2341,9 +2418,16 @@ function tkOcr(getCanvas){
 function tkSnap(){
   if(TK.busy||!TK.stream)return;
   var v=$("tkVid");if(!v.videoWidth)return;
-  if(navigator.vibrate)navigator.vibrate(20);
-  var cv=tkFromVideo();v.pause();
-  tkOcr(function(){return cv});
+  TK.busy=true;if(navigator.vibrate)navigator.vibrate(20);
+  tkBusyOn(true);tkProg(0.02,"Mise au point…");
+  var best=null,bs=-1,n=0;
+  (function grab(){
+    var c=tkCropVideo();if(c){var sc=tkSharp(c);if(sc>bs){bs=sc;best=c}}
+    if(++n<5){setTimeout(grab,130);return}
+    v.pause();TK.busy=false;
+    if(!best){tkFail("Image illisible. Essayez de nouveau.");return}
+    tkOcr(function(){return tkEnh(best)});
+  })();
 }
 function tkRun(file){
   if(!file||TK.busy)return;
@@ -2359,7 +2443,9 @@ function tkCard(){
   $("tkCount").textContent="Article "+(TK.i+1)+" sur "+n;
   $("tkName").value=it.name;$("tkCat").value=ex?ex.cat:it.cat;
   $("tkPrice").value=String(it.price).replace(".",",");
-  $("tkRaw").textContent="Sur le ticket : "+it.raw;
+  var low=it.conf!=null&&it.conf<75;
+  $("tkRaw").classList.toggle("low",low);
+  $("tkRaw").textContent=(low?"Lecture incertaine, vérifiez le nom · ":"Sur le ticket : ")+it.raw;
   $("tkEx").hidden=!ex;
   if(ex){$("tkEx").textContent="Déjà dans vos produits · le prix sera mis à jour"}
   $("tkAdd").textContent=ex?"Mettre à jour":"Ajouter";
@@ -2393,10 +2479,11 @@ $("tkTorch").addEventListener("click",function(){
 $("tkSkip").addEventListener("click",tkNext);
 $("tkAdd").addEventListener("click",function(){
   var n=$("tkName").value.trim();if(!n){$("tkName").focus();return}
+  tkLearn(TK.items[TK.i],n);
   tkSave(n,$("tkCat").value,parsePrice($("tkPrice").value));tkNext();
 });
 $("tkAll").addEventListener("click",function(){
-  var n=$("tkName").value.trim();if(n)tkSave(n,$("tkCat").value,parsePrice($("tkPrice").value));
+  var n=$("tkName").value.trim();if(n){tkLearn(TK.items[TK.i],n);tkSave(n,$("tkCat").value,parsePrice($("tkPrice").value))}
   for(var i=TK.i+1;i<TK.items.length;i++){var it=TK.items[i];tkSave(it.name,findHabit(it.name)?findHabit(it.name).cat:it.cat,it.price)}
   TK.i=TK.items.length;tkDone();
 });
