@@ -1,4 +1,4 @@
-const C = "courses-v62";
+const C = "courses-v63";
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(ASSETS)));
