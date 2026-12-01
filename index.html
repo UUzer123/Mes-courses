@@ -653,6 +653,8 @@ body.store #dockFab{display:none}
 .tkfr i:nth-child(2){right:-2px;top:-2px;border-left:0;border-bottom:0;border-top-right-radius:12px}
 .tkfr i:nth-child(3){left:-2px;bottom:-2px;border-right:0;border-top:0;border-bottom-left-radius:12px}
 .tkfr i:nth-child(4){right:-2px;bottom:-2px;border-left:0;border-top:0;border-bottom-right-radius:12px}
+.tkbox.lock .tkfr i{border-color:#6fcf8a}
+.tkfr i{transition:border-color .2s}
 .tkfr::after{content:"";position:absolute;left:4%;right:4%;top:3%;height:2px;border-radius:2px;background:var(--amber);box-shadow:0 0 12px var(--amber);opacity:.85;animation:tkscan 2.4s ease-in-out infinite alternate}
 .tkbox.busy .tkfr::after{animation-duration:1.1s}
 @keyframes tkscan{to{top:96%}}
@@ -740,7 +742,7 @@ body.store #dockFab{display:none}
     <path class="d d2" pathLength="1" d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/>
     <path class="d d3" pathLength="1" d="M38 57L46 65L60 49"/>
   </svg>
-<span class="spv" id="splVer">v0.66</span></div>
+<span class="spv" id="splVer">v0.67</span></div>
 <main>
   <button class="logo" id="logoBtn" aria-label="Ouvrir le planning"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M34 40V32a14 14 0 0 1 28 0V40"/><path d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/><path d="M38 57L46 65L60 49"/></svg></button>
   <div id="menu" hidden role="menu">
@@ -943,7 +945,7 @@ body.store #dockFab{display:none}
           <button class="tkshut" id="tkSnap" type="button" aria-label="Scanner le ticket"><span></span></button>
           <button class="tkside" id="tkTorch" type="button" aria-label="Lampe" style="visibility:hidden"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5.5 13H11l-1 8 7.5-10H12z"/></svg></button>
         </div>
-        <p class="tkhint">Cadrez le ticket entier, bien à plat.</p>
+        <p class="tkhint" id="tkHint">Cadrez le ticket entier, bien à plat.</p>
       </div>
       <div id="tkBusy" hidden><div class="tkbar"><i id="tkBar"></i></div><p id="tkBusyTx" class="sub"></p></div>
     </div>
@@ -2366,6 +2368,7 @@ $("sGo").addEventListener("click",function(){var v=$("sCode").value.replace(/\D/
 $("sCode").addEventListener("keydown",function(e){if(e.key==="Enter")$("sGo").click()});
 
 /* ===== ticket de caisse ===== */
+var TK_AUTO_MIN=45;
 var TK={items:[],i:0,added:0,upd:0,worker:null,busy:false};
 var TK_CAT=[
 ["Surgelés",/surgel|glace|sorbet|frites? (?:four|surg)|nuggets|poelee|poêlée/],
@@ -2489,6 +2492,7 @@ function tkStopCam(){
   TK.cam=(TK.cam||0)+1;
   if(TK.stream){TK.stream.getTracks().forEach(function(k){k.stop()});TK.stream=null}
   try{$("tkVid").srcObject=null}catch(e){}
+  tkAutoStop();
   $("tkTorch").style.visibility="hidden";$("tkTorch").classList.remove("on");TK.torch=false;
 }
 function tkStartCam(){
@@ -2501,7 +2505,7 @@ function tkStartCam(){
     var tr=st.getVideoTracks()[0];
     try{tr.applyConstraints({advanced:[{focusMode:"continuous"}]}).catch(function(){})}catch(e){}
     try{var cp=tr.getCapabilities&&tr.getCapabilities();if(cp&&cp.torch)$("tkTorch").style.visibility="visible"}catch(e){}
-    tkWarm();
+    tkWarm();tkAutoStart();
   }).catch(function(){if(id!==TK.cam)return;$("tkFbTx").textContent="Caméra inaccessible : autorisez-la, ou choisissez une image.";tkShow("tkFb")});
 }
 function openTicket(){
@@ -2551,13 +2555,13 @@ function tkPrep(file){
     im.src=url;
   });
 }
-function tkCropVideo(){
+function tkCropVideo(mx){
   var v=$("tkVid"),vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return null;
   var b=$("tkBox").getBoundingClientRect(),f=$("tkFr").getBoundingClientRect();
   var sc=Math.max(b.width/vw,b.height/vh),ox=(vw*sc-b.width)/2,oy=(vh*sc-b.height)/2;
   var sx=Math.max(0,(f.left-b.left+ox)/sc),sy=Math.max(0,(f.top-b.top+oy)/sc);
   var sw=Math.min(vw-sx,f.width/sc),sh=Math.min(vh-sy,f.height/sc);
-  var k=Math.min(3,2400/Math.max(sw,sh)),c=document.createElement("canvas");
+  var k=Math.min(3,(mx||2400)/Math.max(sw,sh)),c=document.createElement("canvas");
   c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));
   var cx=c.getContext("2d");cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality="high";cx.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);
   return c;
@@ -2572,6 +2576,32 @@ function tkSharp(c){
     for(j=1;j<h-1;j++)for(i=1;i<w-1;i++){v=4*g[j*w+i]-g[j*w+i-1]-g[j*w+i+1]-g[(j-1)*w+i]-g[(j+1)*w+i];s+=v;s2+=v*v;n++}
     return s2/n-(s/n)*(s/n);
   }catch(e){return 0}
+}
+function tkHint(t){var h=$("tkHint");if(h&&h.textContent!==t)h.textContent=t}
+function tkAutoStop(){clearTimeout(TK.at);TK.at=null;TK.ok=0;TK.pg=null;try{$("tkBox").classList.remove("lock");tkHint("Cadrez le ticket entier, bien à plat.")}catch(e){}}
+function tkAutoStart(){tkAutoStop();TK.mx=0;TK.at=setTimeout(tkAutoTick,500)}
+function tkAutoTick(){
+  TK.at=null;
+  if(!TK.stream||$("tick").hidden)return;
+  var nx=300;
+  if(!TK.busy&&!$("tkLive").hidden){
+    var c=null;try{c=tkCropVideo(360)}catch(e){}
+    if(c){
+      var sh=tkSharp(c),t=document.createElement("canvas"),w=40,h=Math.max(8,Math.round(c.height*w/c.width));t.width=w;t.height=h;
+      var x=t.getContext("2d",{willReadFrequently:true});x.drawImage(c,0,0,w,h);
+      var p=x.getImageData(0,0,w,h).data,g=new Uint8Array(w*h),i,d=0;
+      for(i=0;i<w*h;i++)g[i]=(p[i*4]*299+p[i*4+1]*587+p[i*4+2]*114)/1000;
+      if(TK.pg&&TK.pg.length===g.length){for(i=0;i<g.length;i++)d+=Math.abs(g[i]-TK.pg[i]);d/=g.length}else d=99;
+      TK.pg=g;TK.mx=Math.max(TK.mx*0.97,sh);
+      if(sh>=TK_AUTO_MIN&&d<5)TK.ok++;else TK.ok=Math.max(0,TK.ok-2);
+      var box=$("tkBox");
+      if(sh<TK_AUTO_MIN){tkHint("Cadrez le ticket entier, bien à plat.");box.classList.remove("lock")}
+      else if(TK.ok>0){tkHint("Ne bougez plus…");box.classList.add("lock")}
+      else{tkHint("Stabilisez le ticket…");box.classList.remove("lock")}
+      if(TK.ok>=5&&sh>=TK.mx*0.8){TK.ok=0;box.classList.remove("lock");tkSnap();return}
+    }
+  }
+  TK.at=setTimeout(tkAutoTick,nx);
 }
 function tkProg(p,tx){$("tkBar").style.width=Math.round(p*100)+"%";if(tx)$("tkBusyTx").textContent=tx}
 function tkFail(m){TK.busy=false;tkStopCam();TK.log=null;$("tkMsgTx").textContent=m;tkShow("tkMsg")}
