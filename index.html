@@ -685,6 +685,43 @@ body.store #dockFab{display:none}
 #plist .pw .pr:focus{outline:0;background:none;box-shadow:none}
 #plist .pw .eur{width:auto;padding-right:10px;color:var(--muted);font-size:16px;line-height:40px}
 #plist .grp .n{margin-left:auto;font-size:12px}
+/* évolution des prix */
+.ptabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;margin:8px 0 10px}
+.ptabs button{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;padding:9px 0;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.ptabs button.on{background:var(--ink);color:var(--bg)}
+#pevo{display:none}
+#prices.evo #pevo{display:block}
+#prices.evo #plist,#prices.evo .psumrow,#prices.evo .sub{display:none}
+.evrow{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:8px 14px 8px 0;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pcard .evrow:last-child{border-bottom:0}
+.evrow .nm{flex:1;min-width:0;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.evrow .sp{flex:none;width:76px;height:28px}
+.evrow .pv2{flex:none;min-width:64px;text-align:right;font-variant-numeric:tabular-nums;font-size:16px;display:flex;flex-direction:column;gap:1px}
+.evrow .pv2 small{font-size:12px;color:var(--muted)}
+.evrow .pv2 small.up{color:var(--amber)}
+.evh{font-size:13px;color:var(--muted);margin:14px 4px 6px}
+.evl{fill:none;stroke:var(--amber);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.evd{fill:var(--bg);stroke:var(--amber);stroke-width:2}
+.evg{stroke:var(--line);stroke-width:1}
+.evt{fill:var(--muted);font-size:11px;font-family:inherit}
+.evtv{fill:var(--ink);font-size:11px;font-family:inherit;text-anchor:middle}
+.phbig{font-size:40px;font-weight:700;letter-spacing:-.02em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.phd{font-size:14px;color:var(--muted);margin-bottom:12px}
+.phd b{font-weight:500;color:var(--ink)}
+.phd .up{color:var(--amber)}
+.phc{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:12px 8px 6px}
+.phc svg{display:block;width:100%;height:auto}
+.phst{display:flex;gap:10px;margin:12px 0 2px}
+.phst div{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.phst small{display:block;font-size:12px;color:var(--muted)}
+.phst span{font-size:16px;font-variant-numeric:tabular-nums}
+.phl{display:flex;align-items:center;gap:10px;min-height:50px;border-bottom:1px solid var(--line);padding:0 4px 0 0}
+.pcard .phl:last-child{border-bottom:0}
+.phl .dt{flex:1;font-size:15px;position:relative;cursor:pointer;align-self:stretch;display:flex;align-items:center}
+.phl .dti{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.phl .pp{font-size:16px;font-variant-numeric:tabular-nums}
+.phl .df{font-size:12px;color:var(--muted);min-width:44px;text-align:right}
+.phl .rm{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;line-height:1;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
@@ -694,7 +731,7 @@ body.store #dockFab{display:none}
     <path class="d d2" pathLength="1" d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/>
     <path class="d d3" pathLength="1" d="M38 57L46 65L60 49"/>
   </svg>
-<span class="spv" id="splVer">v0.64</span></div>
+<span class="spv" id="splVer">v0.65</span></div>
 <main>
   <button class="logo" id="logoBtn" aria-label="Ouvrir le planning"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M34 40V32a14 14 0 0 1 28 0V40"/><path d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/><path d="M38 57L46 65L60 49"/></svg></button>
   <div id="menu" hidden role="menu">
@@ -758,10 +795,18 @@ body.store #dockFab{display:none}
 <div id="prices" class="ov" hidden role="dialog" aria-label="Prix">
   <div class="pin">
     <div class="phead"><button class="pback" data-close="prices" aria-label="Retour">‹</button><h1>Prix</h1></div>
+    <div class="ptabs" role="tablist"><button type="button" id="ptL" class="on" role="tab" aria-selected="true">Liste</button><button type="button" id="ptE" role="tab" aria-selected="false">Évolution</button></div>
     <p class="sub">Saisissez un prix, ou touchez un article pour ouvrir sa fiche.</p>
     <div class="psumrow"><span id="psum"></span><button class="pfilt" id="pfilt" type="button" aria-pressed="false">Sans prix</button></div>
     
     <div id="plist"></div>
+    <div id="pevo"></div>
+  </div>
+</div>
+<div id="phist" class="ov" hidden role="dialog" aria-label="Évolution du prix">
+  <div class="pin">
+    <div class="phead"><button class="pback" data-close="phist" aria-label="Retour">‹</button><h1 id="phName"></h1></div>
+    <div id="phBody"></div>
   </div>
 </div>
 <div id="cards" class="ov" hidden role="dialog" aria-label="Carte">
@@ -1275,7 +1320,134 @@ function renderPrices(){
     box.appendChild(card);
   });
   if(!any)box.appendChild(el("p","dempty",PFILT?"Tous vos produits ont un prix.":"Aucun produit pour l’instant."));
+  if(typeof renderEvo==="function")renderEvo();
 }
+
+/* ===== évolution des prix ===== */
+var PTAB="list",EVN=0;
+function priceNote(h){
+  if(!h||!(h.price>0))return;
+  var ph=h.ph||(h.ph=[]),t=Date.now(),last=ph[ph.length-1];
+  if(last&&last.p===h.price)return;
+  if(last&&new Date(last.t).toDateString()===new Date(t).toDateString())last.p=h.price;else ph.push({t:t,p:h.price});
+  if(ph.length>80)ph.splice(0,ph.length-80);
+}
+function evDate(t,long){
+  var d=new Date(t),y=d.getFullYear()!==new Date().getFullYear();
+  return d.toLocaleDateString("fr-FR",long?{day:"2-digit",month:"2-digit",year:"numeric"}:(y?{day:"2-digit",month:"2-digit",year:"2-digit"}:{day:"2-digit",month:"2-digit"}));
+}
+function ymd(t){var d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function evDelta(d){return (d>0?"+":d<0?"−":"")+Math.abs(d).toFixed(2).replace(".",",")+" €"}
+function evSVG(ph,W,H,big){
+  var pl=big?22:3,pr=big?22:3,pt=big?18:3,pb=big?26:3,n=ph.length,ps=ph.map(function(x){return x.p}),mn=Math.min.apply(null,ps),mx=Math.max.apply(null,ps);
+  if(mn===mx){var m=Math.max(0.1,mn*0.08);mn-=m;mx+=m}else if(big){var pd=(mx-mn)*0.15;mn-=pd;mx+=pd}
+  var iw=W-pl-pr,ih=H-pt-pb;
+  function X(i){return n===1?pl+iw/2:pl+iw*i/(n-1)}
+  function Y(v){return pt+(1-(v-mn)/(mx-mn))*ih}
+  var id="evg"+(++EVN),d="",i;
+  for(i=0;i<n;i++)d+=(i?"L":"M")+X(i).toFixed(1)+" "+Y(ps[i]).toFixed(1);
+  var o='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Évolution du prix"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--amber);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--amber);stop-opacity:0"/></linearGradient></defs>';
+  if(big){
+    [0,0.5,1].forEach(function(f){var y=pt+ih*f,v=mx-(mx-mn)*f;o+='<line class="evg" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'"/>'});
+  }
+  if(n>1)o+='<path d="'+d+'L'+X(n-1).toFixed(1)+' '+(pt+ih)+'L'+X(0).toFixed(1)+' '+(pt+ih)+'Z" fill="url(#'+id+')"/><path class="evl" d="'+d+'"/>';
+  if(big){
+    for(i=0;i<n;i++){
+      o+='<circle class="evd" cx="'+X(i).toFixed(1)+'" cy="'+Y(ps[i]).toFixed(1)+'" r="4"/>';
+      if(n<=7)o+='<text class="evtv" x="'+X(i).toFixed(1)+'" y="'+(Y(ps[i])-10).toFixed(1)+'">'+ps[i].toFixed(2).replace(".",",")+'</text>';
+      if(n<=6||i===0||i===n-1)o+='<text class="evt" x="'+X(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="'+(i===0&&n>1?"start":i===n-1&&n>1?"end":"middle")+'">'+evDate(ph[i].t)+'</text>';
+    }
+  }else{o+='<circle cx="'+X(n-1).toFixed(1)+'" cy="'+Y(ps[n-1]).toFixed(1)+'" r="2.6" fill="var(--amber)"/>'}
+  return o+'</svg>';
+}
+function renderEvo(){
+  var box=$("pevo");if(!box)return;box.textContent="";
+  var hs=S.habits.filter(function(h){return h.price>0});
+  hs.forEach(function(h){if(!h.ph||!h.ph.length)priceNote(h)});
+  if(!hs.length){box.appendChild(el("p","dempty","Aucun prix enregistré pour l’instant."));return}
+  var multi=hs.filter(function(h){return h.ph.length>1}).sort(function(a,b){return b.ph[b.ph.length-1].t-a.ph[a.ph.length-1].t});
+  var single=hs.filter(function(h){return h.ph.length<2}).sort(function(a,b){return a.name.localeCompare(b.name)});
+  function group(title,list,sp){
+    if(!list.length)return;
+    box.appendChild(el("div","evh",title));
+    var card=el("div","pcard");
+    list.forEach(function(h){
+      var r=el("button","evrow");r.type="button";r.dataset.name=h.name;
+      r.appendChild(el("span","nm",h.name));
+      if(sp){var w=el("span","sp");w.innerHTML=evSVG(h.ph,76,28,false);r.appendChild(w)}
+      var pv=el("span","pv2");pv.appendChild(el("span",null,fmtP(h.price)+" €"));
+      if(sp){var d=h.ph[h.ph.length-1].p-h.ph[0].p,sm=el("small",d>0?"up":"",(d>0?"↑ ":d<0?"↓ ":"")+evDelta(d));pv.appendChild(sm)}
+      else pv.appendChild(el("small",null,"1 relevé"));
+      r.appendChild(pv);card.appendChild(r);
+    });
+    box.appendChild(card);
+  }
+  group("Prix qui ont bougé",multi,true);
+  group(multi.length?"Pas encore d’historique":"Touchez un produit pour voir son prix",single,false);
+}
+var HNAME=null;
+function openHist(name){
+  var h=findHabit(name);if(!h)return;HNAME=h.name;renderHist();openOvl("phist");
+}
+function renderHist(){
+  var h=findHabit(HNAME);if(!h){$("phist").hidden=true;return}
+  if(!h.ph||!h.ph.length)priceNote(h);
+  var ph=h.ph||[],n=ph.length,b=$("phBody");b.textContent="";
+  $("phName").textContent=h.name;
+  if(!n){b.appendChild(el("p","sub","Pas encore de prix pour ce produit. Saisissez-en un dans la liste."));return}
+  var last=ph[n-1],first=ph[0];
+  b.appendChild(el("div","phbig",fmtP(last.p)+" €"));
+  var dl=el("div","phd");
+  if(n>1){
+    var d=last.p-first.p,pc=d/first.p*100;
+    dl.innerHTML='<span class="'+(d>0?"up":"")+'">'+(d>0?"↑ ":d<0?"↓ ":"")+evDelta(d)+" ("+(d>0?"+":d<0?"−":"")+Math.abs(pc).toFixed(0)+" %)</span> depuis le <b>"+evDate(first.t,true)+"</b>";
+  }else dl.textContent="Relevé du "+evDate(last.t,true)+". Un nouveau prix ou un ticket scanné fera apparaître la courbe.";
+  b.appendChild(dl);
+  var c=el("div","phc");c.innerHTML=evSVG(ph,340,200,true);b.appendChild(c);
+  if(n>1){
+    var ps=ph.map(function(x){return x.p}),st=el("div","phst");
+    st.innerHTML='<div><small>Plus bas</small><span>'+fmtP(Math.min.apply(null,ps))+' €</span></div><div><small>Plus haut</small><span>'+fmtP(Math.max.apply(null,ps))+' €</span></div><div><small>Relevés</small><span>'+n+'</span></div>';
+    b.appendChild(st);
+  }
+  var card=el("div","pcard");card.style.marginTop="14px";
+  for(var i=n-1;i>=0;i--){
+    var r=el("div","phl");var lb=el("label","dt");lb.appendChild(el("span",null,evDate(ph[i].t,true)));
+    var di=el("input","dti");di.type="date";di.max=ymd(Date.now());di.value=ymd(ph[i].t);di.dataset.i=String(i);di.setAttribute("aria-label","Modifier la date du relevé");lb.appendChild(di);r.appendChild(lb);
+    r.appendChild(el("span","pp",fmtP(ph[i].p)+" €"));
+    r.appendChild(el("span","df",i>0?evDelta(ph[i].p-ph[i-1].p):""));
+    var x=el("button","rm","✕");x.type="button";x.dataset.i=String(i);x.setAttribute("aria-label","Supprimer ce relevé");r.appendChild(x);card.appendChild(r);
+  }
+  b.appendChild(card);
+}
+$("phBody").addEventListener("click",function(e){
+  var x=e.target.closest&&e.target.closest(".rm");if(!x)return;
+  var h=findHabit(HNAME);if(!h||!h.ph)return;
+  var idx=parseInt(x.dataset.i,10),rm=h.ph.splice(idx,1)[0],nm=h.name;
+  if(h.ph.length)h.price=h.ph[h.ph.length-1].p;else delete h.price;
+  save();renderHist();renderPrices();
+  toast("Supprimé","Annuler",function(){
+    var hh=findHabit(nm);if(!hh)return;hh.ph=hh.ph||[];hh.ph.splice(Math.min(idx,hh.ph.length),0,rm);
+    hh.price=hh.ph[hh.ph.length-1].p;save();if(HNAME===nm&&!$("phist").hidden)renderHist();renderPrices();
+  });
+});
+$("phBody").addEventListener("click",function(e){var d=e.target.closest&&e.target.closest(".dti");if(d&&d.showPicker)try{d.showPicker()}catch(x){}});
+$("phBody").addEventListener("change",function(e){
+  var d=e.target;if(!d.classList||!d.classList.contains("dti")||!d.value)return;
+  var h=findHabit(HNAME);if(!h||!h.ph)return;
+  var i=parseInt(d.dataset.i,10),q=d.value.split("-"),t=new Date(+q[0],+q[1]-1,+q[2],12,0,0).getTime();
+  if(!h.ph[i]||isNaN(t))return;
+  h.ph[i].t=Math.min(t,Date.now());h.ph.sort(function(a,b){return a.t-b.t});
+  h.price=h.ph[h.ph.length-1].p;save();renderHist();renderPrices();toast("Date modifiée");
+});
+$("pevo").addEventListener("click",function(e){var r=e.target.closest&&e.target.closest(".evrow");if(r)openHist(r.dataset.name)});
+function setPTab(t){
+  PTAB=t;$("prices").classList.toggle("evo",t==="evo");
+  $("ptL").classList.toggle("on",t==="list");$("ptE").classList.toggle("on",t==="evo");
+  $("ptL").setAttribute("aria-selected",t==="list"?"true":"false");$("ptE").setAttribute("aria-selected",t==="evo"?"true":"false");
+  $("prices").scrollTop=0;
+}
+$("ptL").addEventListener("click",function(){setPTab("list")});
+$("ptE").addEventListener("click",function(){renderEvo();setPTab("evo")});
 $("pfilt").addEventListener("click",function(){PFILT=!PFILT;renderPrices()});
 $("plist").addEventListener("click",function(e){
   if(e.target.closest(".pw"))return;
@@ -1284,7 +1456,7 @@ $("plist").addEventListener("click",function(e){
 });
 $("plist").addEventListener("focusout",function(e){
   var t=e.target;if(!t.dataset||!t.dataset.hid)return;
-  var h=S.habits.filter(function(x){return x.id===t.dataset.hid})[0];if(h)t.value=fmtP(h.price||0);
+  var h=S.habits.filter(function(x){return x.id===t.dataset.hid})[0];if(h){t.value=fmtP(h.price||0);priceNote(h);save()}
 });
 $("plist").addEventListener("input",function(e){
   var t=e.target;if(!t.dataset||!t.dataset.hid)return;
@@ -1460,7 +1632,7 @@ function snap(label){
   var js=JSON.stringify(S);
   setTimeout(function(){toast(label,"Annuler",function(){buzz(14);S=JSON.parse(js);fixS();save();render();renderCards()})},0);
 }
-function repairPrices(){try{S.habits.forEach(function(h){if(h.code&&!(h.price>0)){var c=S.codes[h.code];if(c&&c.price>0)h.price=c.price}})}catch(e){}}
+function repairPrices(){try{S.habits.forEach(function(h){if(h.code&&!(h.price>0)){var c=S.codes[h.code];if(c&&c.price>0)h.price=c.price}if(h.price>0&&!h.ph)priceNote(h)})}catch(e){}}
 function fixS(){
   if(!S.habits)S.habits=[];if(!S.list)S.list=[];
   if(!S.recipes)S.recipes=seedRecipes();
@@ -1707,7 +1879,7 @@ function saveNote(){
   S.list.forEach(function(i){if(norm(i.name)===norm(CNAME)&&(i.note||"")!==v){if(v)i.note=v;else delete i.note;ch=true}});
   if(h&&(h.note||"")!==v){if(v)h.note=v;else delete h.note;ch=true}
   var pr=parsePrice($("csPrice").value);
-  if(h&&(h.price||null)!==pr){if(pr)h.price=pr;else delete h.price;ch=true}
+  if(h&&(h.price||null)!==pr){if(pr){h.price=pr;priceNote(h)}else delete h.price;ch=true}
   if(ch)save();return ch;
 }
 function closeCat(){
@@ -1965,7 +2137,7 @@ function submitItem(){
   var cat=$("newCat").value,h0=findHabit(v);if(h0)h0.cat=cat;
   addToList(v,cat);
   var h=findHabit(v),pr=parseFloat($("aPrice").value.replace(",","."));
-  if(h&&!isNaN(pr)&&pr>0)h.price=Math.round(pr*100)/100;
+  if(h&&!isNaN(pr)&&pr>0){h.price=Math.round(pr*100)/100;priceNote(h)}
   var nt=$("aNote").value.trim();
   if(nt){if(h)h.note=nt;S.list.forEach(function(i){if(norm(i.name)===norm(v))i.note=nt})}
   OPEN[cat]=true;save();render();closeDock();toast("Produit ajouté");
@@ -2167,14 +2339,14 @@ $("sAdd").addEventListener("click",function(){
   var pr=parsePrice($("sPrice").value);
   if(SC.code){S.codes[SC.code]={name:n,cat:c};if(pr)S.codes[SC.code].price=pr;if(SC.info)S.codes[SC.code].info=SC.info}
   var ex=findHabit(n);
-  if(pr){if(!ex&&SC.mode==="recipe"){ex={id:uid(),name:n,cat:c,count:0};S.habits.push(ex)}if(ex)ex.price=pr}
+  if(pr){if(!ex&&SC.mode==="recipe"){ex={id:uid(),name:n,cat:c,count:0};S.habits.push(ex)}if(ex){ex.price=pr;priceNote(ex)}}
   if(SC.mode==="recipe"){
     save();
     if(DRAFT.some(function(x){return norm(x.name)===norm(n)}))toast("« "+n+" » est déjà dans la recette");
     else{DRAFT.push({name:n,cat:ex?ex.cat:c});renderDraft();toast("Ajouté à la recette : "+n)}
   }
   else if(ex){save();toast("« "+ex.name+" » est déjà dans vos produits")}
-  else{var nh={id:uid(),name:n,cat:c,count:0};if(pr)nh.price=pr;S.habits.push(nh);OPEN[c]=true;save();render();toast("Ajouté : "+n+" · "+c)}
+  else{var nh={id:uid(),name:n,cat:c,count:0};if(pr){nh.price=pr;priceNote(nh)}S.habits.push(nh);OPEN[c]=true;save();render();toast("Ajouté : "+n+" · "+c)}
   if(SC.code){var hh2=findHabit(n);if(hh2){hh2.code=SC.code;save()}}
   scanResume();
 });
@@ -2454,8 +2626,8 @@ function tkCard(){
 function tkSave(name,cat,pr){
   name=name.trim();if(!name)return 0;
   var ex=findHabit(name);
-  if(ex){if(pr)ex.price=pr;TK.upd++;return 1}
-  var nh={id:uid(),name:name,cat:cat,count:0};if(pr)nh.price=pr;S.habits.push(nh);OPEN[cat]=true;TK.added++;return 1;
+  if(ex){if(pr){ex.price=pr;priceNote(ex)}TK.upd++;return 1}
+  var nh={id:uid(),name:name,cat:cat,count:0};if(pr){nh.price=pr;priceNote(nh)}S.habits.push(nh);OPEN[cat]=true;TK.added++;return 1;
 }
 function tkNext(){TK.i++;tkCard()}
 function tkDone(){
@@ -2524,7 +2696,7 @@ $("menu").addEventListener("click",function(e){
   var b=e.target.closest("[data-m]");if(!b)return;
   $("menu").hidden=true;
   if(b.dataset.m==="plan")openPlan();
-  else if(b.dataset.m==="prices"){renderPrices();openOvl("prices")}
+  else if(b.dataset.m==="prices"){renderPrices();setPTab("list");openOvl("prices")}
   else if(b.dataset.m==="tuto")openTuto();
   else if(b.dataset.m==="backup")openOvl("backup");
   else if(b.dataset.m==="theme")openThemeSheet()
@@ -2655,7 +2827,7 @@ document.addEventListener("touchend",function(e){
 fillCats($("sCat"));fillCats($("rCat"));fillCats($("newCat"));$("newCat").value="Autre";$("rCat").value="Autre";
 /* bouton retour du téléphone : revient en arrière au lieu de quitter */
 function topLayer(){
-  var L=[["dsheet",closeDel],["thsheet",closeThemeSheet],["csheet",closeCat],["qsheet",closeQty],["qpop",closeQP],["asheet",closeDock],["cardview",function(){$("cardview").hidden=true}],["fiche",function(){$("fiche").hidden=true}],["tick",closeTick],["scan",closeScan],["rpage",closeForm],["plan",closePlan],["prices",function(){$("prices").hidden=true}],["cards",function(){$("cards").hidden=true}],["backup",function(){$("backup").hidden=true}],["tuto",function(){$("tuto").hidden=true}],["menu",function(){$("menu").hidden=true}]];
+  var L=[["dsheet",closeDel],["thsheet",closeThemeSheet],["csheet",closeCat],["qsheet",closeQty],["qpop",closeQP],["asheet",closeDock],["cardview",function(){$("cardview").hidden=true}],["fiche",function(){$("fiche").hidden=true}],["tick",closeTick],["scan",closeScan],["rpage",closeForm],["plan",closePlan],["phist",function(){$("phist").hidden=true}],["prices",function(){$("prices").hidden=true}],["cards",function(){$("cards").hidden=true}],["backup",function(){$("backup").hidden=true}],["tuto",function(){$("tuto").hidden=true}],["menu",function(){$("menu").hidden=true}]];
   for(var i=0;i<L.length;i++){var e=$(L[i][0]);if(e&&!e.hidden)return L[i][1]}
   return null;
 }
