@@ -109,6 +109,17 @@ body.store #dock .addr{display:none}
 .lkgo{flex:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
 .lkgo[disabled]{opacity:.5}
 .lkgo[hidden]{display:none}
+#rweb .lkrow input{flex:1 1 auto;min-width:0;height:46px;padding:0 14px}
+.wres{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.wres .wt{flex:1;min-width:0}
+.wres .wt b{display:block;font-weight:500;font-size:15px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.wres .wt small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.wres .wo{flex:none;font-size:13px;color:var(--muted);text-decoration:none;padding:6px 4px}
+.wres .wi{flex:none;height:36px;padding:0 14px;border-radius:18px;border:0;background:var(--accent);color:var(--on-accent);font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+#wqRes.group{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden;margin-top:14px}
+#wqRes.group .wres:last-child{border-bottom:0}
+.wsites{display:flex;flex-wrap:wrap;gap:8px}
+.wsites a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px}
 .lkpaste{width:auto;padding:0 14px;font:inherit;font-size:15px;font-weight:500}
 .lkst{margin:-4px 2px 0;font-size:13px;color:var(--muted);flex:none}
 .lkrow #rLink{flex:1 1 auto;min-width:0;height:46px;padding:0 14px;width:auto}
@@ -761,7 +772,7 @@ body.store #dockFab{display:none}
     <path class="d d2" pathLength="1" d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/>
     <path class="d d3" pathLength="1" d="M38 57L46 65L60 49"/>
   </svg>
-<span class="spv" id="splVer">v0.72</span></div>
+<span class="spv" id="splVer">v0.73</span></div>
 <main>
   <button class="logo" id="logoBtn" aria-label="Ouvrir le planning"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M34 40V32a14 14 0 0 1 28 0V40"/><path d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/><path d="M38 57L46 65L60 49"/></svg></button>
   <div id="menu" hidden role="menu">
@@ -795,7 +806,7 @@ body.store #dockFab{display:none}
   <section id="v-recettes" hidden>
     <h1>Mes recettes</h1>
     <p class="sub hsub" id="rSub"></p>
-    <div class="srow"><input id="rSearch" type="search" class="psearch" placeholder="Rechercher une recette" autocomplete="off" enterkeyhint="search"></div>
+    <div class="srow"><input id="rSearch" type="search" class="psearch" placeholder="Rechercher une recette" autocomplete="off" enterkeyhint="search"><button class="scanb" id="webBtn" type="button" aria-label="Chercher une recette sur internet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z"/></svg></button></div>
     <div id="recipes"></div>
     <button class="ghost" id="newRecipeBtn">+ Nouvelle recette</button>
   </section>
@@ -936,6 +947,17 @@ body.store #dockFab{display:none}
       <textarea id="rNote" placeholder="Notes : préparation, cuisson… (facultatif)" rows="4" maxlength="1500"></textarea>
       <div class="rfoot"><button class="main" id="rSave">Enregistrer la recette</button></div>
     </div>
+  </div>
+</div>
+<div id="rweb" class="ov" hidden role="dialog" aria-label="Trouver une recette">
+  <div class="pin">
+    <div class="phead"><button class="pback" data-close="rweb" aria-label="Retour">‹</button><h1>Trouver une recette</h1></div>
+    <div class="lkrow"><input id="wqInp" type="search" placeholder="Ex. gnocchi chorizo" autocomplete="off" enterkeyhint="search" aria-label="Nom de la recette"><button class="lkgo" id="wqGo" type="button" aria-label="Chercher"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button></div>
+    <p class="lkst" id="wqSt" hidden></p>
+    <div id="wqRes"></div>
+    <div class="thlbl" style="margin:18px 2px 8px">Ouvrir directement un site</div>
+    <div id="wqSites" class="wsites"></div>
+    <p class="lkst" style="margin-top:14px">Sur un site, utilisez Partager puis Mes courses pour importer la recette ici.</p>
   </div>
 </div>
 <div id="scan" class="ov" hidden role="dialog" aria-label="Scanner un produit">
@@ -2012,12 +2034,24 @@ function fillSugg(){
   S.habits.forEach(function(h){var o=document.createElement("option");o.value=h.name;dl.appendChild(o)});
 }
 var ROPEN={},RQ="";
+function sq(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/œ/g,"oe").trim()}
+function recHit(r){
+  if(!RQ)return "";
+  var ws=RQ.split(/\s+/).filter(Boolean),nm=sq(r.name),ing=r.items.map(function(i){return sq(i.name)}),found=[];
+  var ok=ws.every(function(w){
+    if(nm.indexOf(w)>=0)return true;
+    var k=ing.findIndex(function(n){return n.indexOf(w)>=0});
+    if(k>=0){if(found.indexOf(r.items[k].name)<0)found.push(r.items[k].name);return true}
+    return false;
+  });
+  return ok?found.join(", "):null;
+}
 function renderRecipes(){
   var box=$("recipes");box.textContent="";
   if(!S.recipes.length){box.appendChild(el("div","empty","Aucune recette. Créez-en une ci-dessous."));return}
   var shown=0;
   S.recipes.forEach(function(r){
-    if(RQ&&norm(r.name).indexOf(RQ)<0)return;shown++;
+    var hit=recHit(r);if(RQ&&hit===null)return;shown++;
     var d=el("details","rcp");d.dataset.id=r.id;
     if(ROPEN[r.id])d.open=true;
     
@@ -2025,7 +2059,7 @@ function renderRecipes(){
     var ic=document.createElementNS("http://www.w3.org/2000/svg","svg");ic.setAttribute("width","22");ic.setAttribute("height","22");ic.setAttribute("viewBox","0 0 24 24");ic.setAttribute("fill","none");ic.setAttribute("stroke","currentColor");ic.setAttribute("stroke-width","1.6");ic.setAttribute("stroke-linecap","round");ic.setAttribute("stroke-linejoin","round");ic.setAttribute("aria-hidden","true");ic.setAttribute("class","rico");ic.innerHTML='<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>';sm.appendChild(ic);
     var nm=el("span","rn");nm.appendChild(el("span","rt",r.name));
     var q=S.dishes.indexOf(r.id)>=0?getQ(r.id):0;
-    nm.appendChild(el("small",null,r.items.length+(r.items.length>1?" ingrédients":" ingrédient")+""));
+    nm.appendChild(el("small",null,r.items.length+(r.items.length>1?" ingrédients":" ingrédient")+(hit?" · avec "+hit:"")));
     if(q){var sm2=nm.lastChild;sm2.appendChild(document.createTextNode(" · "));sm2.appendChild(el("span","inl","en liste"))}
     var add;
     if(q>0){
@@ -2047,7 +2081,11 @@ function renderRecipes(){
     var dl=el("button","lnk i-trash","Supprimer");dl.type="button";dl.dataset.act="delreci";dl.dataset.id=r.id;
     act.appendChild(ed);act.appendChild(dl);body.appendChild(act);d.appendChild(body);box.appendChild(d);
   });
-  if(RQ&&!shown)box.appendChild(el("div","empty","Aucune recette trouvée."));
+  if(RQ&&!shown){
+    var em=el("div","empty","Aucune recette trouvée. ");
+    var wl=el("a","rlink","Chercher « "+$("rSearch").value.trim()+" » sur le web ↗");wl.href="https://www.google.com/search?q="+encodeURIComponent("recette "+$("rSearch").value.trim());wl.target="_blank";wl.rel="noopener noreferrer";
+    em.appendChild(document.createElement("br"));em.appendChild(wl);box.appendChild(em);
+  }
 }
 function useRecipe(id){
   var r=recById(id);if(!r)return;
@@ -2227,7 +2265,7 @@ function splitSpoken(t){return t.split(/,|;|\bet\b|\bpuis\b/i).map(function(x){r
 
 $("newItem").addEventListener("keydown",function(e){if(e.key==="Escape"){this.blur();closeDock()}});
 
-$("rSearch").addEventListener("input",function(){RQ=norm(this.value);renderRecipes()});
+$("rSearch").addEventListener("input",function(){RQ=sq(this.value);renderRecipes()});
 $("pSearch").addEventListener("input",function(){SQ=norm(this.value);renderChips()});
 ["newItem","aPrice","aNote"].forEach(function(id){$(id).addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();submitItem()}})});
 $("newRecipeBtn").addEventListener("click",function(){openRecipePage(null)});
@@ -2467,6 +2505,75 @@ $("rPaste").addEventListener("click",function(){
   }catch(e){}
   if(!ok){$("rLink").focus();toast("Appui long dans le champ pour coller")}
 });
+
+/* ---- Recherche de recettes sur internet ---- */
+var WSITES=[["Marmiton","https://www.marmiton.org/recettes/recherche.aspx?aqt="],["750g","https://www.750g.com/recherche.htm?search="],["Cuisine AZ","https://www.cuisineaz.com/recettes/recherche_terme.aspx?recherche="],["Jow","https://jow.fr/search?q="],["Google","https://www.google.com/search?q=recette+"]];
+function wqSt(t){var p=$("wqSt");p.hidden=!t;p.textContent=t||""}
+function wqSites(){
+  var q=encodeURIComponent($("wqInp").value.trim()),b=$("wqSites");b.textContent="";
+  WSITES.forEach(function(x){var a=el("a",null,x[0]+" ↗");a.href=x[1]+q;a.target="_blank";a.rel="noopener noreferrer";b.appendChild(a)});
+}
+function openWeb(){
+  $("wqInp").value=$("rSearch").value.trim();$("wqRes").textContent="";$("wqRes").className="";wqSt("");wqSites();openOvl("rweb");
+  setTimeout(function(){$("wqInp").focus()},300);
+}
+function wqParse(txt){
+  var out=[],seen={},d=new DOMParser().parseFromString(txt,"text/html");
+  function add(u,t,sn){
+    try{
+      var m=u.match(/[?&]uddg=([^&]+)/);if(m)u=decodeURIComponent(m[1]);
+      if(u.indexOf("//")===0)u="https:"+u;
+      if(!/^https?:\/\//i.test(u))return;
+      var h=new URL(u).hostname.replace(/^www\./,"");
+      if(/duckduckgo\.com|google\.|bing\.com|youtube\.|facebook\.|pinterest\.|instagram\.|tiktok\./i.test(h))return;
+      t=String(t||"").replace(/\s+/g," ").trim();if(!t||seen[u])return;
+      seen[u]=1;out.push({url:u,title:t,host:h});
+    }catch(e){}
+  }
+  Array.prototype.forEach.call(d.querySelectorAll("a.result__a"),function(a){
+    if(a.closest&&a.closest(".result--ad"))return;add(a.getAttribute("href")||"",a.textContent)
+  });
+  if(!out.length){
+    var re=/\[([^\]]{4,})\]\((https?:\/\/[^)\s]+)\)/g,m;
+    while((m=re.exec(txt)))add(m[2],m[1].replace(/^#+\s*/,""));
+  }
+  return out.slice(0,12);
+}
+var WQB=false;
+function wqRun(){
+  var q=$("wqInp").value.trim();if(!q||WQB)return;
+  wqSites();WQB=true;$("wqGo").disabled=true;$("wqRes").textContent="";$("wqRes").className="";wqSt("Recherche en cours…");
+  impFetch("https://html.duckduckgo.com/html/?q="+encodeURIComponent("recette "+q)).then(function(t){
+    var r=wqParse(t);
+    if(!r.length){wqSt("Aucun résultat lu ici. Ouvrez un des sites ci-dessous, puis partagez la recette vers Mes courses.");return}
+    wqSt("");var box=$("wqRes");box.className="group";
+    r.forEach(function(x){
+      var row=el("div","wres"),tt=el("div","wt");tt.appendChild(el("b",null,x.title));tt.appendChild(el("small",null,x.host));
+      var o=el("a","wo","Ouvrir");o.href=x.url;o.target="_blank";o.rel="noopener noreferrer";
+      var im=el("button","wi","Importer");im.type="button";im.dataset.u=x.url;
+      row.appendChild(tt);row.appendChild(o);row.appendChild(im);box.appendChild(row);
+    });
+  }).catch(function(){wqSt("La recherche n’a pas abouti. Ouvrez un des sites ci-dessous, puis partagez la recette vers Mes courses.")}).then(function(){WQB=false;$("wqGo").disabled=false});
+}
+function closeWeb(){$("rweb").hidden=true}
+function importFrom(u,title){
+  closeWeb();openRecipePage();$("rLink").value=u;lkSync();
+  if(title&&!$("rName").value.trim())$("rName").value=impName2(title);
+  importRecipe();
+}
+$("webBtn").addEventListener("click",openWeb);
+$("wqGo").addEventListener("click",wqRun);
+$("wqInp").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();this.blur();wqRun()}});
+$("wqInp").addEventListener("input",wqSites);
+$("wqRes").addEventListener("click",function(e){var b=e.target.closest("button[data-u]");if(b)importFrom(b.dataset.u,b.parentNode.querySelector("b").textContent)});
+function shareIn(){
+  try{
+    var q=new URLSearchParams(location.search),raw=[q.get("url"),q.get("text"),q.get("import")].join(" "),m=raw.match(/https?:\/\/[^\s]+/);
+    if(!m)return;
+    history.replaceState(null,"",location.pathname+location.hash);
+    importFrom(m[0],q.get("title")||"");
+  }catch(e){}
+}
 $("rImp").addEventListener("click",importRecipe);
 $("rLink").addEventListener("paste",function(){setTimeout(function(){lkSync();if($("rLink").value.trim())importRecipe()},60)});
 $("rLink").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();importRecipe()}});
@@ -3148,7 +3255,7 @@ document.addEventListener("touchend",function(e){
 fillCats($("sCat"));fillCats($("rCat"));fillCats($("newCat"));$("newCat").value="Autre";$("rCat").value="Autre";
 /* bouton retour du téléphone : revient en arrière au lieu de quitter */
 function topLayer(){
-  var L=[["rsheet",closeRepl],["dsheet",closeDel],["thsheet",closeThemeSheet],["csheet",closeCat],["qsheet",closeQty],["qpop",closeQP],["asheet",closeDock],["cardview",function(){$("cardview").hidden=true}],["fiche",function(){$("fiche").hidden=true}],["tick",closeTick],["scan",closeScan],["rpage",closeForm],["plan",closePlan],["phist",function(){$("phist").hidden=true}],["prices",function(){$("prices").hidden=true}],["cards",function(){$("cards").hidden=true}],["backup",function(){$("backup").hidden=true}],["tuto",function(){$("tuto").hidden=true}],["menu",function(){$("menu").hidden=true}]];
+  var L=[["rsheet",closeRepl],["rweb",closeWeb],["dsheet",closeDel],["thsheet",closeThemeSheet],["csheet",closeCat],["qsheet",closeQty],["qpop",closeQP],["asheet",closeDock],["cardview",function(){$("cardview").hidden=true}],["fiche",function(){$("fiche").hidden=true}],["tick",closeTick],["scan",closeScan],["rpage",closeForm],["plan",closePlan],["phist",function(){$("phist").hidden=true}],["prices",function(){$("prices").hidden=true}],["cards",function(){$("cards").hidden=true}],["backup",function(){$("backup").hidden=true}],["tuto",function(){$("tuto").hidden=true}],["menu",function(){$("menu").hidden=true}]];
   for(var i=0;i<L.length;i++){var e=$(L[i][0]);if(e&&!e.hidden)return L[i][1]}
   return null;
 }
@@ -3168,7 +3275,7 @@ $("thSw").addEventListener("click",function(e){var b=e.target.closest("button");
 $("thOk").addEventListener("click",closeThemeSheet);
 document.querySelector("#thsheet .qs-back").addEventListener("click",closeThemeSheet);
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeThemeSheet()});
-load();render();
+load();render();shareIn();
 var sp=$("splash");
 function hideSplash(){if(sp&&sp.parentNode){sp.parentNode.removeChild(sp);sp=null}}
 sp.addEventListener("animationend",function(e){if(e.animationName==="splashOut")hideSplash()});
