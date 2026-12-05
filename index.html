@@ -122,7 +122,12 @@ body.store #dock .addr{display:none}
 .wsites a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px}
 .lkpaste{width:auto;padding:0 14px;font:inherit;font-size:15px;font-weight:500}
 .lkst{margin:-4px 2px 0;font-size:13px;color:var(--muted);flex:none}
-.lkrow #rLink{flex:1 1 auto;min-width:0;height:46px;padding:0 14px;width:auto}
+.lkin{position:relative;flex:1 1 auto;min-width:0;display:flex}
+.lkrow #rLink{flex:1 1 auto;min-width:0;height:46px;padding:0 84px 0 14px;width:100%}
+.lkib{position:absolute;right:6px;top:6px;height:34px;padding:0 12px;border:0;border-radius:10px;background:var(--line);color:var(--ink);font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.lkib[hidden]{display:none}
+.lkib.lkig{width:38px;padding:0;display:grid;place-items:center}
+.lkib[disabled]{opacity:.5}
 #rLink{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;flex:none}
 .ract{display:flex;justify-content:space-between;margin-top:6px}
 .ract .lnk{padding-left:0;padding-right:0}
@@ -772,7 +777,7 @@ body.store #dockFab{display:none}
     <path class="d d2" pathLength="1" d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/>
     <path class="d d3" pathLength="1" d="M38 57L46 65L60 49"/>
   </svg>
-<span class="spv" id="splVer">v0.73</span></div>
+<span class="spv" id="splVer">v0.74</span></div>
 <main>
   <button class="logo" id="logoBtn" aria-label="Ouvrir le planning"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M34 40V32a14 14 0 0 1 28 0V40"/><path d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/><path d="M38 57L46 65L60 49"/></svg></button>
   <div id="menu" hidden role="menu">
@@ -806,9 +811,8 @@ body.store #dockFab{display:none}
   <section id="v-recettes" hidden>
     <h1>Mes recettes</h1>
     <p class="sub hsub" id="rSub"></p>
-    <div class="srow"><input id="rSearch" type="search" class="psearch" placeholder="Rechercher une recette" autocomplete="off" enterkeyhint="search"><button class="scanb" id="webBtn" type="button" aria-label="Chercher une recette sur internet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z"/></svg></button></div>
+    <div class="srow"><input id="rSearch" type="search" class="psearch" placeholder="Rechercher une recette" autocomplete="off" enterkeyhint="search"><button class="scanb" id="newRecipeBtn" type="button" aria-label="Nouvelle recette"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
     <div id="recipes"></div>
-    <button class="ghost" id="newRecipeBtn">+ Nouvelle recette</button>
   </section>
 </main>
 <div id="dock"><button id="dockFab" class="main" type="button" aria-label="Ajouter un article" aria-expanded="false">+</button></div>
@@ -934,7 +938,7 @@ body.store #dockFab{display:none}
     <div class="phead"><button class="pback" data-close="rpage" aria-label="Retour">‹</button><h1 id="rTitle">Nouvelle recette</h1></div>
     <div class="form">
       <input id="rName" placeholder="Nom de la recette" autocomplete="off">
-      <div class="lkrow"><input id="rLink" type="url" inputmode="url" autocapitalize="off" placeholder="Lien de la recette" maxlength="500" aria-label="Lien vers la recette"><button class="lkgo lkpaste" id="rPaste" type="button" aria-label="Coller le lien">Coller</button><button class="lkgo" id="rImp" type="button" hidden aria-label="Importer les ingrédients depuis le lien"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg></button></div>
+      <div class="lkrow"><div class="lkin"><input id="rLink" type="url" inputmode="url" autocapitalize="off" placeholder="Lien de la recette" maxlength="500" aria-label="Lien vers la recette"><button class="lkib" id="rPaste" type="button" aria-label="Coller le lien">Coller</button><button class="lkib lkig" id="rImp" type="button" hidden aria-label="Importer les ingrédients depuis le lien"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg></button></div><button class="lkgo" id="rFind" type="button" aria-label="Trouver une recette sur internet"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z"/></svg></button></div>
       <p class="lkst" id="rImpSt" hidden></p>
       <div class="add">
         <input id="rIng" placeholder="Ingrédient" autocomplete="off" enterkeyhint="done">
@@ -2083,7 +2087,7 @@ function renderRecipes(){
   });
   if(RQ&&!shown){
     var em=el("div","empty","Aucune recette trouvée. ");
-    var wl=el("a","rlink","Chercher « "+$("rSearch").value.trim()+" » sur le web ↗");wl.href="https://www.google.com/search?q="+encodeURIComponent("recette "+$("rSearch").value.trim());wl.target="_blank";wl.rel="noopener noreferrer";
+    var wl=el("button","lnk","Chercher « "+$("rSearch").value.trim()+" » sur internet");wl.type="button";wl.addEventListener("click",function(){openWeb();wqRun()});
     em.appendChild(document.createElement("br"));em.appendChild(wl);box.appendChild(em);
   }
 }
@@ -2507,7 +2511,7 @@ $("rPaste").addEventListener("click",function(){
 });
 
 /* ---- Recherche de recettes sur internet ---- */
-var WSITES=[["Marmiton","https://www.marmiton.org/recettes/recherche.aspx?aqt="],["750g","https://www.750g.com/recherche.htm?search="],["Cuisine AZ","https://www.cuisineaz.com/recettes/recherche_terme.aspx?recherche="],["Jow","https://jow.fr/search?q="],["Google","https://www.google.com/search?q=recette+"]];
+var WSITES=[["Marmiton","https://www.marmiton.org/recettes/recherche.aspx?aqt="],["750g","https://www.google.com/search?q=site%3A750g.com+recette+"],["Cuisine AZ","https://www.cuisineaz.com/recettes/recherche_terme.aspx?recherche="],["Jow","https://www.google.com/search?q=site%3Ajow.fr+recette+"],["Google","https://www.google.com/search?q=recette+"]];
 function wqSt(t){var p=$("wqSt");p.hidden=!t;p.textContent=t||""}
 function wqSites(){
   var q=encodeURIComponent($("wqInp").value.trim()),b=$("wqSites");b.textContent="";
@@ -2561,8 +2565,9 @@ function importFrom(u,title){
   if(title&&!$("rName").value.trim())$("rName").value=impName2(title);
   importRecipe();
 }
-$("webBtn").addEventListener("click",openWeb);
+
 $("wqGo").addEventListener("click",wqRun);
+$("rFind").addEventListener("click",function(){var q=$("rName").value.trim();closeForm();openWeb();if(q){$("wqInp").value=q;wqSites()}});
 $("wqInp").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();this.blur();wqRun()}});
 $("wqInp").addEventListener("input",wqSites);
 $("wqRes").addEventListener("click",function(e){var b=e.target.closest("button[data-u]");if(b)importFrom(b.dataset.u,b.parentNode.querySelector("b").textContent)});
