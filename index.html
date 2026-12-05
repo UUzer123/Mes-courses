@@ -118,6 +118,10 @@ body.store #dock .addr{display:none}
 .wres .wi{flex:none;height:36px;padding:0 14px;border-radius:18px;border:0;background:var(--accent);color:var(--on-accent);font:inherit;font-size:14px;font-weight:500;cursor:pointer}
 #wqRes.group{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden;margin-top:14px}
 #wqRes.group .wres:last-child{border-bottom:0}
+.wres.sel{background:color-mix(in srgb,var(--amber) 10%,transparent);box-shadow:inset 3px 0 0 var(--amber)}
+.wres .wk{display:none;font-size:12px;color:var(--amber);margin-top:3px}
+.wres.sel .wk{display:block}
+.wsites a.sel{border-color:var(--amber);color:var(--amber)}
 .wsites{display:flex;flex-wrap:wrap;gap:8px}
 .wsites a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px}
 .lkpaste{width:auto;padding:0 14px;font:inherit;font-size:15px;font-weight:500}
@@ -777,7 +781,7 @@ body.store #dockFab{display:none}
     <path class="d d2" pathLength="1" d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/>
     <path class="d d3" pathLength="1" d="M38 57L46 65L60 49"/>
   </svg>
-<span class="spv" id="splVer">v0.74</span></div>
+<span class="spv" id="splVer">v0.75</span></div>
 <main>
   <button class="logo" id="logoBtn" aria-label="Ouvrir le planning"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M34 40V32a14 14 0 0 1 28 0V40"/><path d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/><path d="M38 57L46 65L60 49"/></svg></button>
   <div id="menu" hidden role="menu">
@@ -2515,7 +2519,7 @@ var WSITES=[["Marmiton","https://www.marmiton.org/recettes/recherche.aspx?aqt="]
 function wqSt(t){var p=$("wqSt");p.hidden=!t;p.textContent=t||""}
 function wqSites(){
   var q=encodeURIComponent($("wqInp").value.trim()),b=$("wqSites");b.textContent="";
-  WSITES.forEach(function(x){var a=el("a",null,x[0]+" ↗");a.href=x[1]+q;a.target="_blank";a.rel="noopener noreferrer";b.appendChild(a)});
+  WSITES.forEach(function(x){var a=el("a",null,x[0]+" ↗");a.href=x[1]+q;a.target="_blank";a.rel="noopener noreferrer";a.dataset.k=x[0];if(WSEEN["site:"+x[0]])a.className="sel";b.appendChild(a)});
 }
 function openWeb(){
   $("wqInp").value=$("rSearch").value.trim();$("wqRes").textContent="";$("wqRes").className="";wqSt("");wqSites();openOvl("rweb");
@@ -2543,7 +2547,7 @@ function wqParse(txt){
   }
   return out.slice(0,12);
 }
-var WQB=false;
+var WSEEN={},WQB=false;
 function wqRun(){
   var q=$("wqInp").value.trim();if(!q||WQB)return;
   wqSites();WQB=true;$("wqGo").disabled=true;$("wqRes").textContent="";$("wqRes").className="";wqSt("Recherche en cours…");
@@ -2552,7 +2556,7 @@ function wqRun(){
     if(!r.length){wqSt("Aucun résultat lu ici. Ouvrez un des sites ci-dessous, puis partagez la recette vers Mes courses.");return}
     wqSt("");var box=$("wqRes");box.className="group";
     r.forEach(function(x){
-      var row=el("div","wres"),tt=el("div","wt");tt.appendChild(el("b",null,x.title));tt.appendChild(el("small",null,x.host));
+      var row=el("div","wres"+(WSEEN[x.url]?" sel":"")),tt=el("div","wt");row.dataset.u=x.url;tt.appendChild(el("b",null,x.title));tt.appendChild(el("small",null,x.host));tt.appendChild(el("span","wk","Ouvert, vous étiez ici"));
       var o=el("a","wo","Ouvrir");o.href=x.url;o.target="_blank";o.rel="noopener noreferrer";
       var im=el("button","wi","Importer");im.type="button";im.dataset.u=x.url;
       row.appendChild(tt);row.appendChild(o);row.appendChild(im);box.appendChild(row);
@@ -2561,16 +2565,21 @@ function wqRun(){
 }
 function closeWeb(){$("rweb").hidden=true}
 function importFrom(u,title){
-  closeWeb();openRecipePage();$("rLink").value=u;lkSync();
+  var inForm=!$("rpage").hidden;
+  closeWeb();if(!inForm)openRecipePage();$("rLink").value=u;lkSync();
   if(title&&!$("rName").value.trim())$("rName").value=impName2(title);
   importRecipe();
 }
 
 $("wqGo").addEventListener("click",wqRun);
-$("rFind").addEventListener("click",function(){var q=$("rName").value.trim();closeForm();openWeb();if(q){$("wqInp").value=q;wqSites()}});
+$("rFind").addEventListener("click",function(){var q=$("rName").value.trim();openWeb();if(q){$("wqInp").value=q;wqSites()}});
 $("wqInp").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();this.blur();wqRun()}});
 $("wqInp").addEventListener("input",wqSites);
-$("wqRes").addEventListener("click",function(e){var b=e.target.closest("button[data-u]");if(b)importFrom(b.dataset.u,b.parentNode.querySelector("b").textContent)});
+$("wqSites").addEventListener("click",function(e){var a=e.target.closest("a[data-k]");if(a){WSEEN["site:"+a.dataset.k]=1;a.className="sel"}});
+$("wqRes").addEventListener("click",function(e){
+  var o=e.target.closest("a.wo");
+  if(o){var rw=o.closest(".wres");if(rw){WSEEN[rw.dataset.u]=1;document.querySelectorAll("#wqRes .wres.sel").forEach(function(n){});rw.classList.add("sel")}return}
+  var b=e.target.closest("button[data-u]");if(b)importFrom(b.dataset.u,b.parentNode.querySelector("b").textContent)});
 function shareIn(){
   try{
     var q=new URLSearchParams(location.search),raw=[q.get("url"),q.get("text"),q.get("import")].join(" "),m=raw.match(/https?:\/\/[^\s]+/);
