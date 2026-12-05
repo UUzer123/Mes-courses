@@ -224,7 +224,15 @@ body.store #dock .addr{display:none}
 #qplist{display:flex;gap:6px}
 #qplist div{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;cursor:pointer}
 #qplist div.on{background:var(--ink);color:var(--on-accent);border-color:var(--ink)}
-#qsheet,#csheet,#asheet,#dsheet,#thsheet{position:fixed;inset:0;z-index:40}
+#qsheet,#csheet,#asheet,#dsheet,#thsheet,#rsheet{position:fixed;inset:0;z-index:50}
+#rsheet .qs-panel{max-height:78vh;display:flex;flex-direction:column}
+#rsInp{width:100%;flex:none;height:44px;margin:12px 0 8px}
+#rsList{overflow-y:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;min-height:0}
+#rsList button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;padding:13px 6px;text-align:left;cursor:pointer}
+#rsList button em{font-style:normal;color:var(--muted);font-size:13px}
+#rsList .rse{padding:18px 6px;color:var(--muted);font-size:14px}
+.row .swp{flex:none;width:30px;height:30px;border-radius:8px;border:0;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
+#rsheet[hidden]{display:none}
 #dsheet .two>*{height:44px;margin:0;padding:0 12px;border-radius:22px;font-size:15px}
 #dsheet .qs-back{background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:dlgBlur .25s ease}
 #dsheet .qs-panel{top:50%;bottom:auto;left:50%;right:auto;margin:0;width:min(300px,calc(100vw - 48px));border-radius:20px;padding:20px 16px 16px;box-shadow:0 12px 40px rgba(0,0,0,.35);transform:translate(-50%,-50%);animation:dlgIn .24s cubic-bezier(.2,.9,.3,1)}
@@ -751,7 +759,7 @@ body.store #dockFab{display:none}
     <path class="d d2" pathLength="1" d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/>
     <path class="d d3" pathLength="1" d="M38 57L46 65L60 49"/>
   </svg>
-<span class="spv" id="splVer">v0.70</span></div>
+<span class="spv" id="splVer">v0.71</span></div>
 <main>
   <button class="logo" id="logoBtn" aria-label="Ouvrir le planning"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M34 40V32a14 14 0 0 1 28 0V40"/><path d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/><path d="M38 57L46 65L60 49"/></svg></button>
   <div id="menu" hidden role="menu">
@@ -998,6 +1006,15 @@ body.store #dockFab{display:none}
     <div class="qs-sub">Quantité · les ingrédients sont multipliés</div>
     <div class="wheel"><div class="wsel"></div><div class="wlist" id="wlist"></div></div>
     <div class="two"><button class="ghost" id="qsNo" style="margin-top:0">Annuler</button><button class="fin" id="qsOk">Ajouter</button></div>
+  </div>
+</div>
+<div id="rsheet" hidden role="dialog" aria-label="Remplacer l’ingrédient">
+  <div class="qs-back"></div>
+  <div class="qs-panel">
+    <div class="qs-title" id="rsTitle">Remplacer</div>
+    <div class="qs-sub">Choisissez un produit que vous avez déjà</div>
+    <input id="rsInp" type="search" placeholder="Rechercher un produit" autocomplete="off" aria-label="Rechercher un produit">
+    <div id="rsList"></div>
   </div>
 </div>
 <div id="thsheet" hidden role="dialog" aria-label="Thème">
@@ -2047,6 +2064,10 @@ function renderDraft(){
     var kn=el("span","kn");kn.title="Déjà dans vos produits";kn.setAttribute("role","img");kn.setAttribute("aria-label","Déjà dans vos produits");kn.hidden=!findHabit(x.name);
     kn.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
     r.appendChild(kn);
+    var sw=el("button","swp");sw.type="button";sw.dataset.i=String(i);sw.setAttribute("aria-label","Remplacer par un produit existant");sw.title="Remplacer par un produit existant";
+    sw.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/></svg>';
+    sw.addEventListener("click",function(){openRepl(+this.dataset.i)});
+    r.appendChild(sw);
     var sel=el("select","meta");sel.setAttribute("aria-label","Rayon de "+x.name);fillCats(sel);sel.value=x.cat;sel.dataset.i=String(i);
     sel.addEventListener("change",function(){var k=DRAFT[+this.dataset.i];if(k)k.cat=this.value});
     r.appendChild(sel);
@@ -2402,6 +2423,31 @@ $("rIng").addEventListener("paste",function(e){
   var n=impAdd(ls);renderDraft();rSuggest();
   impSt(n?plur(n,"ingrédient")+" ajouté"+(n>1?"s":"")+" depuis la liste collée.":"Aucun ingrédient reconnu dans ce texte.");
 });
+
+var RS=-1;
+function openRepl(i){
+  var k=DRAFT[i];if(!k)return;RS=i;
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  $("rsTitle").textContent="Remplacer « "+k.name+" »";$("rsInp").value="";renderRepl();$("rsheet").hidden=false;
+}
+function closeRepl(){$("rsheet").hidden=true;RS=-1}
+function renderRepl(){
+  var k=DRAFT[RS],box=$("rsList");box.textContent="";if(!k)return;
+  var q=norm($("rsInp").value),words=norm(k.name).split(/[\s'’-]+/).filter(function(w){return w.length>2});
+  var used={};DRAFT.forEach(function(x,j){if(j!==RS)used[norm(x.name)]=1});
+  var l=S.habits.filter(function(h){return !used[norm(h.name)]&&norm(h.name)!==norm(k.name)&&(!q||norm(h.name).indexOf(q)>=0)});
+  var rank=function(h){var n=norm(h.name);return words.some(function(w){return n.indexOf(w.replace(/[sx]$/,""))>=0})?0:1};
+  l.sort(function(a,b){return rank(a)-rank(b)||a.name.localeCompare(b.name,"fr")});
+  if(!l.length){box.appendChild(el("div","rse","Aucun produit trouvé."));return}
+  l.slice(0,80).forEach(function(h){var b=el("button",null);b.type="button";b.dataset.id=h.id;b.appendChild(el("span",null,h.name));b.appendChild(el("em",null,h.cat));box.appendChild(b)});
+}
+$("rsInp").addEventListener("input",renderRepl);
+$("rsList").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-id]");if(!b)return;
+  var h=S.habits.filter(function(x){return x.id===b.dataset.id})[0],k=DRAFT[RS];if(!h||!k)return;
+  k.name=h.name;k.cat=h.cat;closeRepl();renderDraft();rSuggest();toast("Remplacé par « "+h.name+" »");
+});
+document.querySelector("#rsheet .qs-back").addEventListener("click",closeRepl);
 $("rImp").addEventListener("click",importRecipe);
 $("rLink").addEventListener("paste",function(){setTimeout(function(){if($("rLink").value.trim())importRecipe()},60)});
 $("rLink").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();importRecipe()}});
@@ -3083,7 +3129,7 @@ document.addEventListener("touchend",function(e){
 fillCats($("sCat"));fillCats($("rCat"));fillCats($("newCat"));$("newCat").value="Autre";$("rCat").value="Autre";
 /* bouton retour du téléphone : revient en arrière au lieu de quitter */
 function topLayer(){
-  var L=[["dsheet",closeDel],["thsheet",closeThemeSheet],["csheet",closeCat],["qsheet",closeQty],["qpop",closeQP],["asheet",closeDock],["cardview",function(){$("cardview").hidden=true}],["fiche",function(){$("fiche").hidden=true}],["tick",closeTick],["scan",closeScan],["rpage",closeForm],["plan",closePlan],["phist",function(){$("phist").hidden=true}],["prices",function(){$("prices").hidden=true}],["cards",function(){$("cards").hidden=true}],["backup",function(){$("backup").hidden=true}],["tuto",function(){$("tuto").hidden=true}],["menu",function(){$("menu").hidden=true}]];
+  var L=[["rsheet",closeRepl],["dsheet",closeDel],["thsheet",closeThemeSheet],["csheet",closeCat],["qsheet",closeQty],["qpop",closeQP],["asheet",closeDock],["cardview",function(){$("cardview").hidden=true}],["fiche",function(){$("fiche").hidden=true}],["tick",closeTick],["scan",closeScan],["rpage",closeForm],["plan",closePlan],["phist",function(){$("phist").hidden=true}],["prices",function(){$("prices").hidden=true}],["cards",function(){$("cards").hidden=true}],["backup",function(){$("backup").hidden=true}],["tuto",function(){$("tuto").hidden=true}],["menu",function(){$("menu").hidden=true}]];
   for(var i=0;i<L.length;i++){var e=$(L[i][0]);if(e&&!e.hidden)return L[i][1]}
   return null;
 }
