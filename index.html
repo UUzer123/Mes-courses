@@ -747,7 +747,7 @@ body.store #dockFab{display:none}
     <path class="d d2" pathLength="1" d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/>
     <path class="d d3" pathLength="1" d="M38 57L46 65L60 49"/>
   </svg>
-<span class="spv" id="splVer">v0.68</span></div>
+<span class="spv" id="splVer">v0.69</span></div>
 <main>
   <button class="logo" id="logoBtn" aria-label="Ouvrir le planning"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M34 40V32a14 14 0 0 1 28 0V40"/><path d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/><path d="M38 57L46 65L60 49"/></svg></button>
   <div id="menu" hidden role="menu">
@@ -2211,6 +2211,8 @@ function impClean(raw){
   for(var k=0;k<2;k++)t=t.replace(rx,"");
   t=t.replace(/^(?:de\s+la\s+|de\s+l['’]|de\s+|d['’]|du\s+|des\s+|de\s+|la\s+|le\s+|les\s+|l['’]|un\s+|une\s+)/i,"");
   t=t.replace(/\s+[\d\s\/.,½¼¾]+\s*(?:kg|g|mg|l|cl|ml|dl)\b.*$/i,"");
+  t=t.replace(/([a-zéèêàâçùûîô)])\s*[\d½¼¾][\d\s\/.,½¼¾]*\s*(?:kg|g|mg|ml|cl|dl|l|c[àa][cs]|gou|brin|pinc[ée]e|tranche)?s?\.?\s*$/i,"$1");
+  t=t.replace(/\s+facultatif\b.*$/i,"");
   t=t.replace(/\s+(?:pour|en|à|au|aux|selon)\s+.*$/i,"");
   t=t.replace(/\s+(?:coup[ée]|[ée]minc[ée]|hach[ée]|r[âa]p[ée]|fondu|ramolli|pel[ée]|lav[ée]|[ée]pluch[ée]|[ée]cras[ée]|cuit|surgel[ée])[a-zéèêâ]*\b.*$/i,"");
   t=t.replace(/^[\s.\-–]+|[\s.\-–:]+$/g,"");
@@ -2230,31 +2232,111 @@ function impFind(o,out){
   if(/Recipe/i.test(ty)&&o.recipeIngredient)out.push(o);
   if(o["@graph"])impFind(o["@graph"],out);
 }
-function impParse(html){
-  var d=new DOMParser().parseFromString(html,"text/html"),out=[],name="",ings=[];
-  Array.prototype.forEach.call(d.querySelectorAll('script[type="application/ld+json"]'),function(sc){
-    try{impFind(JSON.parse(sc.textContent.replace(/^\s*<!--|-->\s*$/g,"")),out)}catch(e){}
+function impName(e){
+  if(typeof e==="string")return e;
+  if(!e||typeof e!=="object")return "";
+  var n=(e.ingredient&&(e.ingredient.name||e.ingredient.label))||e.name||e.label||e.title||e.text||"";
+  return typeof n==="string"?n:"";
+}
+function impWalk(o,res,d){
+  if(!o||typeof o!=="object"||d>12)return;
+  if(Array.isArray(o)){o.forEach(function(x){impWalk(x,res,d+1)});return}
+  Object.keys(o).forEach(function(k){
+    var v=o[k];
+    if(/^(recipeIngredient|ingredients|constituents)$/i.test(k)&&Array.isArray(v)&&v.length&&!res.ings.length){
+      var l=v.map(impName).filter(function(x){return x});
+      if(l.length){res.ings=l;if(!res.name&&typeof o.name==="string")res.name=o.name;return}
+    }
+    if(v&&typeof v==="object")impWalk(v,res,d+1);
   });
-  if(out.length){var r=out[0];name=typeof r.name==="string"?r.name:"";var a=r.recipeIngredient;ings=(Array.isArray(a)?a:[a]).map(function(x){return typeof x==="string"?x:""})}
-  if(!ings.length){
-    Array.prototype.forEach.call(d.querySelectorAll('[itemprop="recipeIngredient"],[itemprop="ingredients"]'),function(n){ings.push(n.textContent)});
-    var h=d.querySelector('[itemprop="name"],h1');if(h)name=h.textContent;
+}
+function impBracket(t,key){
+  var i=t.indexOf('"'+key+'":[');if(i<0)return null;
+  var st=t.indexOf("[",i),dp=0,q=false,esc=false,j;
+  for(j=st;j<t.length;j++){
+    var c=t.charAt(j);
+    if(q){if(esc)esc=false;else if(c==="\\")esc=true;else if(c==='"')q=false;continue}
+    if(c==='"')q=true;else if(c==="[")dp++;else if(c==="]"){dp--;if(!dp){try{return JSON.parse(t.slice(st,j+1))}catch(e){return null}}}
   }
-  return {name:impDecode(name).replace(/\s+/g," ").trim(),ings:ings};
+  return null;
+}
+function impParse(html){
+  var res={name:"",ings:[]},tx=String(html).trim();
+  if(/^[\[{]/.test(tx)){try{impWalk(JSON.parse(tx),res,0)}catch(e){}if(res.ings.length)return fin()}
+  var d=new DOMParser().parseFromString(html,"text/html"),out=[],texts=[];
+  Array.prototype.forEach.call(d.querySelectorAll("script"),function(sc){
+    var c=sc.textContent||"";if(!c)return;
+    if(/ld\+json|application\/json/i.test(sc.type||"")){try{var j=JSON.parse(c.replace(/^\s*<!--|-->\s*$/g,""));impFind(j,out);if(!res.ings.length)impWalk(j,res,0)}catch(e){}}
+    texts.push(c);
+  });
+  if(out.length&&!res.ings.length){var r=out[0];res.name=typeof r.name==="string"?r.name:"";var a=r.recipeIngredient;res.ings=(Array.isArray(a)?a:[a]).map(function(x){return typeof x==="string"?x:""})}
+  if(!res.ings.length){
+    var all=texts.join("\n"),ch="",rx=/self\.__next_f\.push\(\[\d+,\s*"((?:[^"\\]|\\.)*)"\]\)/g,m;
+    while((m=rx.exec(all))){try{ch+=JSON.parse('"'+m[1]+'"')}catch(e){}}
+    [ch,all].forEach(function(t){
+      if(res.ings.length||!t)return;
+      ["recipeIngredient","constituents","ingredients"].forEach(function(k){
+        if(res.ings.length)return;var arr=impBracket(t,k);
+        if(arr){var l=arr.map(impName).filter(function(x){return x});if(l.length)res.ings=l}
+      });
+    });
+  }
+  if(!res.ings.length){
+    Array.prototype.forEach.call(d.querySelectorAll('[itemprop="recipeIngredient"],[itemprop="ingredients"]'),function(n){res.ings.push(n.textContent)});
+  }
+  if(!res.ings.length){
+    var hs=Array.prototype.filter.call(d.querySelectorAll("h1,h2,h3,h4,h5,div,span,p,button"),function(n){return n.children.length<3&&/^\s*ingr[ée]dients?\b/i.test(n.textContent||"")&&(n.textContent||"").length<40});
+    for(var h=0;h<hs.length&&!res.ings.length;h++){
+      var nd=hs[h];
+      for(var up=0;up<5&&nd&&!res.ings.length;up++){
+        var li=nd.querySelectorAll?nd.querySelectorAll("li"):[];
+        if(li.length>=2)res.ings=Array.prototype.map.call(li,function(x){return x.textContent});
+        nd=nd.parentElement;
+      }
+    }
+  }
+  if(!res.ings.length&&/ingr[ée]dients?/i.test(tx)){
+    var ln=tx.replace(/!\[[^\]]*\]\([^)]*\)/g,"").replace(/\[([^\]]*)\]\([^)]*\)/g,"$1").split(/\r?\n/),on=false,got=[];
+    ln.forEach(function(x){
+      var y=x.replace(/^[\s#>*_\-•]+|[\s*_]+$/g,"").trim();
+      if(!on){if(/^ingr[ée]dients?\b/i.test(y)&&y.length<40)on=true;return}
+      if(/^(ustensiles?|pr[ée]paration|[ée]tapes?|astuces?|recette|conseils?|nutrition)\b/i.test(y)){if(got.length)on=false;return}
+      if(y&&y.length<90)got.push(y);
+    });
+    if(got.length>=2)res.ings=got;
+  }
+  if(!res.name){var t1=d.querySelector('meta[property="og:title"]'),h1=d.querySelector("h1");res.name=(h1&&h1.textContent)||(t1&&t1.getAttribute("content"))||""}
+  return fin();
+  function fin(){return {name:impDecode(res.name||"").replace(/\s+/g," ").trim(),ings:res.ings}}
 }
 function impFetch(url){
   var chain=[
     function(u){return u},
     function(u){return "https://api.allorigins.win/raw?url="+encodeURIComponent(u)},
-    function(u){return "https://corsproxy.io/?url="+encodeURIComponent(u)}
+    function(u){return "https://corsproxy.io/?url="+encodeURIComponent(u)},
+    function(u){return "https://api.codetabs.com/v1/proxy/?quest="+encodeURIComponent(u)},
+    function(u){return "https://r.jina.ai/"+u}
   ],i=0;
   function next(){
     if(i>=chain.length)return Promise.reject(new Error("fail"));
-    var u=chain[i++](url),ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},12000);
+    var u=chain[i++](url),ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},9000);
     return fetch(u,ac?{signal:ac.signal}:{}).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error("http");return r.text()}).then(function(t){
-      if(!/ld\+json|itemprop/i.test(t))throw new Error("empty");return t}).catch(function(){clearTimeout(tm);return next()});
+      if(t.length<200)throw new Error("empty");return t}).catch(function(){clearTimeout(tm);return next()});
   }
   return next();
+}
+function impSources(lk){
+  var l=[lk],m=lk.match(/^https?:\/\/(?:www\.)?jow\.fr\/recipes\/[^?#]*?-([0-9a-f]{20,})\/?(?:[?#].*)?$/i);
+  if(m)l.unshift("https://api.jow.fr/public/recipe/"+m[1]);
+  return l;
+}
+function impTry(list){
+  var i=0;
+  function nx(){
+    if(i>=list.length)return Promise.reject(new Error("none"));
+    return impFetch(list[i++]).then(function(h){var r=impParse(h);if(!r.ings.length)throw new Error("noing");return r}).catch(nx);
+  }
+  return nx();
 }
 function impSt(t){var p=$("rImpSt");p.hidden=!t;p.textContent=t||""}
 var IMPB=false;
@@ -2264,8 +2346,8 @@ function importRecipe(){
   if(!/^https?:\/\//i.test(lk))lk="https://"+lk;
   if(!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(lk)){impSt("Ce lien n’a pas l’air valide.");return}
   IMPB=true;$("rImp").disabled=true;impSt("Lecture de la recette…");
-  impFetch(lk).then(function(html){
-    var r=impParse(html),add=0,seen={};
+  impTry(impSources(lk)).then(function(r){
+    var add=0,seen={};
     r.ings.forEach(function(raw){
       var n=impClean(raw);if(!n)return;
       var ex=impMatch(n);if(ex)n=ex.name;
@@ -2276,8 +2358,27 @@ function importRecipe(){
     if(!add){impSt("Aucun ingrédient trouvé sur cette page. Ajoutez-les à la main.");return}
     if(!$("rName").value.trim()&&r.name)$("rName").value=r.name;
     renderDraft();impSt(plur(add,"ingrédient")+" importé"+(add>1?"s":"")+". Vérifiez les rayons et retirez ce qui est en trop.");
-  }).catch(function(){impSt("Impossible de lire cette page. Ajoutez les ingrédients à la main.")}).then(function(){IMPB=false;$("rImp").disabled=false});
+  }).catch(function(){impSt("Ce site bloque la lecture automatique. Copiez la liste des ingrédients sur la page, puis collez-la dans le champ « Ingrédient » : elle sera découpée toute seule.")}).then(function(){IMPB=false;$("rImp").disabled=false});
 }
+function impAdd(list){
+  var add=0,seen={};
+  list.forEach(function(raw){
+    var n=impClean(raw);if(!n)return;
+    var ex=impMatch(n);if(ex)n=ex.name;
+    var k=norm(n);if(seen[k])return;seen[k]=1;
+    if(DRAFT.some(function(x){return norm(x.name)===k}))return;
+    DRAFT.push({name:n,cat:ex?ex.cat:tkCat(n)});add++;
+  });
+  return add;
+}
+$("rIng").addEventListener("paste",function(e){
+  var t="";try{t=(e.clipboardData||window.clipboardData).getData("text")||""}catch(x){}
+  var ls=t.split(/\r?\n/).filter(function(x){return x.trim()});
+  if(ls.length<2)return;
+  e.preventDefault();
+  var n=impAdd(ls);renderDraft();rSuggest();
+  impSt(n?plur(n,"ingrédient")+" ajouté"+(n>1?"s":"")+" depuis la liste collée.":"Aucun ingrédient reconnu dans ce texte.");
+});
 $("rImp").addEventListener("click",importRecipe);
 $("rLink").addEventListener("paste",function(){setTimeout(function(){if($("rLink").value.trim())importRecipe()},60)});
 $("rLink").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();importRecipe()}});
