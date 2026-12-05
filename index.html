@@ -440,6 +440,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .row.done .box{background:none;border-color:transparent;color:var(--accent)}
 .row.done .name{color:var(--done);text-decoration:line-through}
 .row .meta{color:var(--muted);font-size:14px}
+.row input.dn{flex:1 1 auto;background:none;border:0;border-radius:0;padding:0;height:auto;min-width:0;width:auto;color:var(--ink);outline:none}
+.row input.dn:focus{border-bottom:1px solid var(--line)}
+.row .kn{flex:none;display:inline-grid;place-items:center;color:var(--muted);opacity:.85}
+.row .kn[hidden]{display:none}
 .row select.meta{background:none;border:1px solid var(--line);border-radius:8px;padding:3px 6px;max-width:130px}
 .row .del{background:none;border:0;color:var(--muted);font-size:22px;cursor:pointer;padding:0 4px}
 .empty{color:var(--muted);padding:18px 4px}
@@ -747,7 +751,7 @@ body.store #dockFab{display:none}
     <path class="d d2" pathLength="1" d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/>
     <path class="d d3" pathLength="1" d="M38 57L46 65L60 49"/>
   </svg>
-<span class="spv" id="splVer">v0.69</span></div>
+<span class="spv" id="splVer">v0.70</span></div>
 <main>
   <button class="logo" id="logoBtn" aria-label="Ouvrir le planning"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M34 40V32a14 14 0 0 1 28 0V40"/><path d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/><path d="M38 57L46 65L60 49"/></svg></button>
   <div id="menu" hidden role="menu">
@@ -2035,7 +2039,15 @@ var DRAFT=[];
 function renderDraft(){
   var b=$("rDraft");b.textContent="";b.className=DRAFT.length?"group":"";
   DRAFT.forEach(function(x,i){
-    var r=el("div","row");r.appendChild(el("span","name",x.name));var sel=el("select","meta");sel.setAttribute("aria-label","Rayon de "+x.name);fillCats(sel);sel.value=x.cat;sel.dataset.i=String(i);
+    var r=el("div","row");
+    var ni=el("input","name dn");ni.type="text";ni.value=x.name;ni.dataset.i=String(i);ni.maxLength=60;ni.autocomplete="off";ni.setAttribute("aria-label","Nom de l’ingrédient");ni.style.cursor="text";
+    ni.addEventListener("input",function(){var k=DRAFT[+this.dataset.i];if(k){k.name=this.value;var sg=this.parentNode.querySelector(".kn");if(sg)sg.hidden=!findHabit(this.value.trim())}});
+    ni.addEventListener("blur",function(){var k=DRAFT[+this.dataset.i];if(!k)return;var v=this.value.trim();if(!v){return}k.name=v;this.value=v;var h=findHabit(v);if(h&&k.cat!==h.cat){k.cat=h.cat;var sl=this.parentNode.querySelector("select");if(sl)sl.value=h.cat}});
+    r.appendChild(ni);
+    var kn=el("span","kn");kn.title="Déjà dans vos produits";kn.setAttribute("role","img");kn.setAttribute("aria-label","Déjà dans vos produits");kn.hidden=!findHabit(x.name);
+    kn.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    r.appendChild(kn);
+    var sel=el("select","meta");sel.setAttribute("aria-label","Rayon de "+x.name);fillCats(sel);sel.value=x.cat;sel.dataset.i=String(i);
     sel.addEventListener("change",function(){var k=DRAFT[+this.dataset.i];if(k)k.cat=this.value});
     r.appendChild(sel);
     var d=el("button","del","×");d.dataset.act="deldraft";d.dataset.id=String(i);d.setAttribute("aria-label","Retirer "+x.name);
@@ -2201,9 +2213,11 @@ $("rAddIng").addEventListener("click",addDraft);
 /* ---- Import d'une recette depuis un lien ---- */
 function impDecode(t){var x=document.createElement("textarea");x.innerHTML=String(t);return x.value}
 var IMP_U="(?:kg|g|mg|litres?|l|cl|ml|dl|c\\.?\\s?[àa]\\.?\\s?(?:s|c|soupe|caf[ée])\\.?|cuill?[eè]res?(?:\\s+[àa]\\s+(?:soupe|caf[ée]|th[ée]))?|cuil\\.?|c[àa][sc]|cs|cc|pinc[ée]es?|sachets?|gousses?|tranches?|bo[iî]tes?|pots?|verres?|tasses?|bouquets?|branches?|brins?|feuilles?|morceaux?|paquets?|barquettes?|poign[ée]es?|bottes?|rouleaux?|pav[ée]s?|filets?|briques?|pi[èe]ces?|tiges?|bols?|louches?|noisettes?\\s+de|noix\\s+de)";
+var IMP_JUNK=/^(?:\d+\s*)?(?:personnes?|pers\.?|parts?|portions?|ingr[ée]dients?|ustensiles?|mat[ée]riel|suite apr[èe]s.*|publicit[ée]|pub|ajouter.*|voir.*|lire.*|imprimer.*|partager.*|fines?|fra[iî]ch(?:e|es)|moulu(?:e|s)?|r[âa]p[ée](?:e|s)?|[+\-–•xX]|\d+)$/i;
 function impClean(raw){
   var t=impDecode(raw).replace(/<[^>]*>/g," ").replace(/\([^)]*\)/g," ").replace(/\s+/g," ").trim();
-  if(!t||/:\s*$/.test(t))return "";
+  t=t.replace(/^\s*\[[ xX]?\]\s*/,"");
+  if(!t||/:\s*$/.test(t)||IMP_JUNK.test(t))return "";
   t=t.split(/\s*[,;]\s*/)[0].replace(/^[-–•*\s]+/,"");
   t=t.replace(/^(?:environ|env\.?|about)\s+/i,"");
   t=t.replace(/^[\d\s\/.,½¼¾⅓⅔\-–]+(?:\s*(?:à|a|ou)\s*[\d\s\/.,½¼¾]+)?\s*/i,"");
@@ -2306,8 +2320,17 @@ function impParse(html){
     if(got.length>=2)res.ings=got;
   }
   if(!res.name){var t1=d.querySelector('meta[property="og:title"]'),h1=d.querySelector("h1");res.name=(h1&&h1.textContent)||(t1&&t1.getAttribute("content"))||""}
+  if(!res.name){var mt=tx.match(/^\s*Title:\s*(.+)$/m)||tx.match(/^\s*#\s+(.+)$/m);if(mt)res.name=mt[1]}
+  if(!res.name){var tt=d.querySelector("title");if(tt)res.name=tt.textContent||""}
   return fin();
-  function fin(){return {name:impDecode(res.name||"").replace(/\s+/g," ").trim(),ings:res.ings}}
+  function fin(){return {name:impName2(res.name||""),ings:res.ings};}
+}
+function impName2(n){
+  var t=impDecode(n).replace(/\s+/g," ").replace(/!\[[^\]]*\]\([^)]*\)/g,"").replace(/\[([^\]]*)\]\([^)]*\)/g,"$1").trim();
+  t=t.split(/\s+[|\u2013\u2014]\s+|\s+-\s+/)[0].trim();
+  t=t.replace(/^recette\s+(?:de\s+|d['’]\s*|du\s+|des\s+)?/i,"");
+  if(!t)return "";
+  return t.charAt(0).toUpperCase()+t.slice(1);
 }
 function impFetch(url){
   var chain=[
@@ -2357,7 +2380,7 @@ function importRecipe(){
     });
     if(!add){impSt("Aucun ingrédient trouvé sur cette page. Ajoutez-les à la main.");return}
     if(!$("rName").value.trim()&&r.name)$("rName").value=r.name;
-    renderDraft();impSt(plur(add,"ingrédient")+" importé"+(add>1?"s":"")+". Vérifiez les rayons et retirez ce qui est en trop.");
+    renderDraft();var kc=DRAFT.filter(function(x){return findHabit(x.name)}).length;impSt(plur(add,"ingrédient")+" importé"+(add>1?"s":"")+". Touchez un nom pour le corriger, ✕ pour retirer."+(kc?" ✓ = déjà dans vos produits.":""));
   }).catch(function(){impSt("Ce site bloque la lecture automatique. Copiez la liste des ingrédients sur la page, puis collez-la dans le champ « Ingrédient » : elle sera découpée toute seule.")}).then(function(){IMPB=false;$("rImp").disabled=false});
 }
 function impAdd(list){
