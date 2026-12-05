@@ -123,7 +123,24 @@ body.store #dock .addr{display:none}
 .wres.sel .wk{display:block}
 .wsites a.sel{border-color:var(--amber);color:var(--amber)}
 .wsites{display:flex;flex-wrap:wrap;gap:8px}
-.wsites a{font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px}
+.wsites a,.wsites button{font:inherit;font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;cursor:pointer}
+.wempty{text-align:center;padding:26px 4px 8px}
+.wempty[hidden]{display:none}
+.wico{width:64px;height:64px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;color:var(--amber);background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--amber) 22%,transparent),color-mix(in srgb,var(--amber) 6%,transparent));border:1px solid color-mix(in srgb,var(--amber) 30%,var(--line))}
+.wempty h2{color:var(--ink);margin:0 0 6px;font-size:21px;font-weight:600;letter-spacing:-.01em}
+.wempty p{margin:0 auto 20px;max-width:290px;color:var(--muted);font-size:14.5px;line-height:1.45}
+.wempty .wsites{justify-content:center}
+#wqSites.wsites{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#wqSites a{display:flex;align-items:center;gap:10px;border-radius:14px;padding:11px 12px;min-width:0}
+#wqSites .wm{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:600;font-size:16px;color:var(--amber);background:color-mix(in srgb,var(--amber) 12%,transparent)}
+#wqSites .wn{min-width:0;line-height:1.2}
+#wqSites .wn b{display:block;font-weight:500;font-size:15px}
+#wqSites .wn small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+#wqSites a.sel .wn small{color:var(--amber)}
+.wres .wm{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:600;font-size:15px;color:var(--amber);background:color-mix(in srgb,var(--amber) 12%,transparent);text-transform:uppercase}
+.wsteps{margin:22px 0 0;padding:14px;border:1px dashed var(--line);border-radius:14px;display:grid;gap:10px}
+.wsteps div{display:flex;gap:12px;align-items:center;font-size:13.5px;color:var(--muted);line-height:1.35}
+.wsteps i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 inherit;font-style:normal;color:var(--on-accent);background:var(--amber)}
 .lkpaste{width:auto;padding:0 14px;font:inherit;font-size:15px;font-weight:500}
 .lkst{margin:-4px 2px 0;font-size:13px;color:var(--muted);flex:none}
 .lkin{position:relative;flex:1 1 auto;min-width:0;display:flex}
@@ -781,7 +798,7 @@ body.store #dockFab{display:none}
     <path class="d d2" pathLength="1" d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/>
     <path class="d d3" pathLength="1" d="M38 57L46 65L60 49"/>
   </svg>
-<span class="spv" id="splVer">v0.77</span></div>
+<span class="spv" id="splVer">v0.78</span></div>
 <main>
   <button class="logo" id="logoBtn" aria-label="Ouvrir le planning"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M34 40V32a14 14 0 0 1 28 0V40"/><path d="M20 40H76L69 74a4 4 0 0 1-4 3H31a4 4 0 0 1-4-3Z"/><path d="M38 57L46 65L60 49"/></svg></button>
   <div id="menu" hidden role="menu">
@@ -962,10 +979,21 @@ body.store #dockFab{display:none}
     <div class="phead"><button class="pback" data-close="rweb" aria-label="Retour">‹</button><h1>Trouver une recette</h1></div>
     <div class="lkrow"><input id="wqInp" type="search" placeholder="Ex. gnocchi chorizo" autocomplete="off" enterkeyhint="search" aria-label="Nom de la recette"><button class="lkgo" id="wqGo" type="button" aria-label="Chercher"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button></div>
     <p class="lkst" id="wqSt" hidden></p>
+    <div id="wqEmpty" class="wempty">
+      <div class="wico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M3 11h2M19 11h2"/><path d="M12 7v1.5M8.5 7.5l.6 1M15.5 7.5l-.6 1"/><path d="M9 4.5c-.6.8.6 1.2 0 2M13 4.5c-.6.8.6 1.2 0 2" opacity=".0"/></svg></div>
+      <h2>Que voulez-vous cuisiner ?</h2>
+      <p>Tapez un plat : on cherche sur internet, vous importez les ingrédients en un appui.</p>
+      <div class="thlbl" style="margin:0 2px 8px">Idées</div>
+      <div id="wqIdeas" class="wsites"></div>
+    </div>
     <div id="wqRes"></div>
-    <div class="thlbl" style="margin:18px 2px 8px">Ouvrir directement un site</div>
+    <div class="thlbl" style="margin:22px 2px 10px">Chercher directement sur un site</div>
     <div id="wqSites" class="wsites"></div>
-    <p class="lkst" style="margin-top:14px">Sur un site, utilisez Partager puis Mes courses pour importer la recette ici.</p>
+    <div class="wsteps">
+      <div><i>1</i><span>Ouvrez une recette sur un site</span></div>
+      <div><i>2</i><span>Appuyez sur Partager, puis Mes courses, ou copiez-collez le lien</span></div>
+      <div><i>3</i><span>Les ingrédients arrivent ici, prêts à ajuster</span></div>
+    </div>
   </div>
 </div>
 <div id="scan" class="ov" hidden role="dialog" aria-label="Scanner un produit">
@@ -2527,14 +2555,18 @@ $("rPaste").addEventListener("click",function(){
 });
 
 /* ---- Recherche de recettes sur internet ---- */
-var WSITES=[["Marmiton","https://www.marmiton.org/recettes/recherche.aspx?aqt="],["750g","https://www.google.com/search?q=site%3A750g.com+recette+"],["Cuisine AZ","https://www.cuisineaz.com/recettes/recherche_terme.aspx?recherche="],["Jow","https://www.google.com/search?q=site%3Ajow.fr+recette+"],["Google","https://www.google.com/search?q=recette+"]];
+var WSITES=[["Marmiton","https://www.marmiton.org/recettes/recherche.aspx?aqt="],["750g","https://www.750g.com/",1],["Cuisine AZ","https://www.cuisineaz.com/recettes/recherche_terme.aspx?recherche="],["Jow","https://jow.fr/cooking",1],["Cookpad","https://cookpad.com/fr/recherche/"],["Google","https://www.google.com/search?q=recette+"]];
+var WIDEAS=["Gnocchi chorizo","Poulet curry","Lasagnes","Quiche lorraine","Chili con carne","Risotto champignons","Gratin dauphinois","Pâtes carbonara","Hachis parmentier","Blanquette de veau","Ratatouille","Tartiflette","Boeuf bourguignon","Croque-monsieur","Soupe de potimarron","Curry de légumes","Saumon en papillote","Pizza maison","Moussaka","Couscous","Parmentier de canard","Salade césar","Tarte aux poireaux","Omelette aux champignons","Pad thaï","Tacos mexicains","Velouté de carottes","Poulet rôti","Pâtes au pesto","Gratin de courgettes"];
+function wqIdeas(){var b=$("wqIdeas"),a=WIDEAS.slice(),i,j,t;b.textContent="";
+  for(i=a.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t}
+  a.slice(0,8).forEach(function(t){var x=el("button",null,t);x.type="button";x.dataset.q=t;b.appendChild(x)})}
 function wqSt(t){var p=$("wqSt");p.hidden=!t;p.textContent=t||""}
 function wqSites(){
   var q=encodeURIComponent($("wqInp").value.trim()),b=$("wqSites");b.textContent="";
-  WSITES.forEach(function(x){var a=el("a",null,x[0]+" ↗");a.href=x[1]+q;a.target="_blank";a.rel="noopener noreferrer";a.dataset.k=x[0];if(WSEEN["site:"+x[0]])a.className="sel";b.appendChild(a)});
+  WSITES.forEach(function(x){var a=el("a"),m=el("span","wm",x[0].charAt(0)),n=el("span","wn"),seen=WSEEN["site:"+x[0]];n.appendChild(el("b",null,x[0]));n.appendChild(el("small",null,seen?"Ouvert":"Ouvrir ↗"));a.appendChild(m);a.appendChild(n);a.href=x[2]?x[1]:x[1]+q;a.target="_blank";a.rel="noopener noreferrer";a.dataset.k=x[0];if(seen)a.className="sel";b.appendChild(a)});
 }
 function openWeb(){
-  $("wqInp").value=$("rSearch").value.trim();$("wqRes").textContent="";$("wqRes").className="";wqSt("");wqSites();openOvl("rweb");
+  $("wqInp").value=$("rSearch").value.trim();$("wqRes").textContent="";$("wqRes").className="";wqSt("");$("wqEmpty").hidden=false;wqIdeas();wqSites();openOvl("rweb");
   setTimeout(function(){$("wqInp").focus()},300);
 }
 function wqParse(txt){
@@ -2562,14 +2594,14 @@ function wqParse(txt){
 var WSEEN={},WQB=false,WCACHE={};
 function wqRun(){
   var q=$("wqInp").value.trim();if(!q||WQB)return;
-  wqSites();WQB=true;$("wqGo").disabled=true;$("wqRes").textContent="";$("wqRes").className="";wqSt("Recherche en cours…");
+  wqSites();WQB=true;$("wqEmpty").hidden=true;$("wqGo").disabled=true;$("wqRes").textContent="";$("wqRes").className="";wqSt("Recherche en cours…");
   var ck=q.toLowerCase();
   (WCACHE[ck]?Promise.resolve(WCACHE[ck]):impFetch("https://html.duckduckgo.com/html/?q="+encodeURIComponent("recette "+q),function(t){try{return t.length>=200&&wqParse(t).length>0}catch(e){return false}}).then(function(t){return WCACHE[ck]=t})).then(function(t){
     var r=wqParse(t);
     if(!r.length){wqSt("Aucun résultat lu ici. Ouvrez un des sites ci-dessous, puis partagez la recette vers Mes courses.");return}
     wqSt("");var box=$("wqRes");box.className="group";
     r.forEach(function(x){
-      var row=el("div","wres"+(WSEEN[x.url]?" sel":"")),tt=el("div","wt");row.dataset.u=x.url;tt.appendChild(el("b",null,x.title));tt.appendChild(el("small",null,x.host));tt.appendChild(el("span","wk","Ouvert, vous étiez ici"));
+      var row=el("div","wres"+(WSEEN[x.url]?" sel":"")),tt=el("div","wt");row.appendChild(el("span","wm",x.host.charAt(0)));row.dataset.u=x.url;tt.appendChild(el("b",null,x.title));tt.appendChild(el("small",null,x.host));tt.appendChild(el("span","wk","Ouvert, vous étiez ici"));
       var o=el("a","wo","Ouvrir");o.href=x.url;o.target="_blank";o.rel="noopener noreferrer";
       var im=el("button","wi","Importer");im.type="button";im.dataset.u=x.url;
       row.appendChild(tt);row.appendChild(o);row.appendChild(im);box.appendChild(row);
@@ -2588,6 +2620,7 @@ $("wqGo").addEventListener("click",wqRun);
 $("rFind").addEventListener("click",function(){var q=$("rName").value.trim();openWeb();if(q){$("wqInp").value=q;wqSites()}});
 $("wqInp").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();this.blur();wqRun()}});
 $("wqInp").addEventListener("input",wqSites);
+$("wqIdeas").addEventListener("click",function(e){var b=e.target.closest("button[data-q]");if(b){$("wqInp").value=b.dataset.q;wqRun()}});
 $("wqSites").addEventListener("click",function(e){var a=e.target.closest("a[data-k]");if(a){WSEEN["site:"+a.dataset.k]=1;a.className="sel"}});
 $("wqRes").addEventListener("click",function(e){
   var o=e.target.closest("a.wo");
